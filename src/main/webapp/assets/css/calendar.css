@@ -1,0 +1,101 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6fa;
+    color: #192535;
+    font-family: system-ui, sans-serif;
+}
+
+.calendar-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.calendar-toolbar,
+.week-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.calendar-toolbar {
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.calendar-toolbar h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.week-nav a {
+    padding: 8px 12px;
+    border: 1px solid #cbd6e3;
+    border-radius: 6px;
+    background: #fff;
+    color: #174a81;
+    text-decoration: none;
+}
+
+.week-nav a:hover,
+.week-nav a:focus-visible {
+    background: #e8f1fc;
+}
+
+.calendar-scroll {
+    overflow-x: auto;
+    border: 1px solid #cbd6e3;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.calendar-grid {
+    --hour-height: 48px;
+    --grid-line: #e0e6ee;
+
+    display: grid;
+    grid-template-columns: 72px repeat(7, minmax(108px, 1fr));
+}
+
+.calendar-heading,
+.calendar-hours,
+.calendar-day {
+    border-right: 1px solid var(--grid-line);
+}
+
+.calendar-heading {
+    padding: 10px;
+    border-bottom: 1px solid var(--grid-line);
+    background: #eef3f9;
+    font-weight: 600;
+}
+
+.calendar-heading time {
+    display: block;
+    margin-top: 4px;
+    color: #506174;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.calendar-day {
+    position: relative;
+}
+
+.calendar-hour,
+.calendar-slot {
+    height: var(--hour-height);
+    border-bottom: 1px solid var(--grid-line);
+}
+
+.calendar-hour {
+    padding: 6px 10px;
+    color: #506174;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
