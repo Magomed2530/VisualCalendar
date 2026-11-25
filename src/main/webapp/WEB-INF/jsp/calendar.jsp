@@ -7,6 +7,11 @@
     <title>VisualCalendar</title>
 </head>
 <body>
-    <h1><c:out value="${pageTitle}" /></h1>
+<h1><c:out value="${pageTitle}" /></h1>
+<ul>
+    <c:forEach var="day" items="${weekDays}">
+        <li><c:out value="${day}" /></li>
+    </c:forEach>
+</ul>
 </body>
 </html>
