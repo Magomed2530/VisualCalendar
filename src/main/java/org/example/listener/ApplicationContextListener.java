@@ -1,0 +1,54 @@
+package org.example.listener;
+
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
+import jakarta.servlet.annotation.WebListener;
+import org.postgresql.ds.PGSimpleDataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+@WebListener
+public class ApplicationContextListener implements ServletContextListener {
+
+    public static final String DATA_SOURCE_ATTRIBUTE = "dataSource";
+
+    private static final Logger LOGGER =
+            LoggerFactory.getLogger(ApplicationContextListener.class);
+
+    @Override
+    public void contextInitialized(ServletContextEvent event) {
+        PGSimpleDataSource dataSource = new PGSimpleDataSource();
+        dataSource.setURL(requiredEnv("DB_URL"));
+        dataSource.setUser(requiredEnv("DB_USER"));
+        dataSource.setPassword(requiredEnv("DB_PASSWORD"));
+        dataSource.setConnectTimeout(5);
+
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement("SELECT id FROM users LIMIT 1")) {
+            statement.executeQuery().close();
+        } catch (SQLException exception) {
+            throw new IllegalStateException(
+                    "Не удалось подключиться к PostgreSQL или прочитать таблицу users",
+                    exception);
+        }
+
+        event.getServletContext().setAttribute(DATA_SOURCE_ATTRIBUTE, dataSource);
+        LOGGER.info("Подключение к PostgreSQL проверено, таблица users доступна");
+    }
+
+    private static String requiredEnv(String name) {
+        String value = System.getenv(name);
+
+        if (value == null || value.isEmpty()) {
+            throw new IllegalStateException(
+                    "В конфигурации запуска отсутствует переменная " + name);
+        }
+
+        return value;
+    }
+}
