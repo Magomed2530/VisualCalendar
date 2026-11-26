@@ -1,5 +1,7 @@
 package org.example.listener;
 
+import org.example.repository.jdbc.JdbcUserRepository;
+
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
@@ -15,6 +17,7 @@ import java.sql.SQLException;
 public class ApplicationContextListener implements ServletContextListener {
 
     public static final String DATA_SOURCE_ATTRIBUTE = "dataSource";
+    public static final String USER_REPOSITORY_ATTRIBUTE = "userRepository";
 
     private static final Logger LOGGER =
             LoggerFactory.getLogger(ApplicationContextListener.class);
@@ -39,6 +42,13 @@ public class ApplicationContextListener implements ServletContextListener {
 
         event.getServletContext().setAttribute(DATA_SOURCE_ATTRIBUTE, dataSource);
         LOGGER.info("Подключение к PostgreSQL проверено, таблица users доступна");
+
+        event.getServletContext().setAttribute(
+                USER_REPOSITORY_ATTRIBUTE,
+                new JdbcUserRepository(dataSource)
+        );
+
+        LOGGER.info("Подключение к PostgreSQL проверено, репозиторий пользователей готов");
     }
 
     private static String requiredEnv(String name) {
