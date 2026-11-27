@@ -1,6 +1,7 @@
 package org.example.listener;
 
 import org.example.repository.jdbc.JdbcUserRepository;
+import org.example.repository.jdbc.JdbcTaskRepository;
 
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -18,6 +19,7 @@ public class ApplicationContextListener implements ServletContextListener {
 
     public static final String DATA_SOURCE_ATTRIBUTE = "dataSource";
     public static final String USER_REPOSITORY_ATTRIBUTE = "userRepository";
+    public static final String TASK_REPOSITORY_ATTRIBUTE = "taskRepository";
 
     private static final Logger LOGGER =
             LoggerFactory.getLogger(ApplicationContextListener.class);
@@ -64,6 +66,9 @@ public class ApplicationContextListener implements ServletContextListener {
 
         event.getServletContext().setAttribute(USER_REPOSITORY_ATTRIBUTE, new JdbcUserRepository(dataSource));
         LOGGER.info("Подключение к PostgreSQL проверено, репозиторий пользователей готов");
+
+        event.getServletContext().setAttribute(TASK_REPOSITORY_ATTRIBUTE, new JdbcTaskRepository(dataSource));
+        LOGGER.info("Репозиторий задач готов");
     }
 
     private static String requiredEnv(String name) {
