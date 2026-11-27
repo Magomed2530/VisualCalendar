@@ -19,11 +19,14 @@ public class AuthenticationFilter extends HttpFilter {
             throws IOException, ServletException {
         HttpSession session = request.getSession(false);
 
+        // если ГОСТЬ
         if (session == null || !(session.getAttribute(LoginServlet.USER_ID_ATTRIBUTE) instanceof Long)) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
 
+        // если вошедший пользователь, то передаем запрос следующему
+        // обработчику, но фильтров больше нет, так что сразу сервлету пойдет
         chain.doFilter(request, response);
     }
 }

@@ -6,9 +6,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Вход — VisualCalendar</title>
+    <c:url var="authCss" value="/assets/css/auth.css" />
+    <link rel="stylesheet" href="<c:out value='${authCss}' />">
 </head>
-<body>
-<main>
+<body class="auth-page">
+<main class="auth-card">
     <h1>Вход</h1>
     <c:if test="${not empty error}">
         <p role="alert"><c:out value="${error}" /></p>
@@ -28,7 +30,7 @@
         </p>
         <button type="submit">Войти</button>
     </form>
-    <p><a href="<c:out value='${registerUrl}' />">Зарегистрироваться</a></p>
+    <p class="auth-footer"><a href="<c:out value='${registerUrl}' />">Зарегистрироваться</a></p>
 </main>
 </body>
 </html>

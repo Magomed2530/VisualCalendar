@@ -1,0 +1,117 @@
+* {
+    box-sizing: border-box;
+}
+
+.auth-page {
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    display: grid;
+    place-items: center;
+    color: #192535;
+    background: radial-gradient(ellipse at top left, #dceaff, transparent 60%), #f3f6fa;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: clamp(24px, 6vw, 36px);
+    background: #fff;
+    border: 1px solid #dce5ef;
+    border-radius: 20px;
+    box-shadow: 0 16px 48px #233a571a;
+}
+
+.auth-card h1 {
+    margin: 0 0 24px;
+    font-size: clamp(1.6rem, 5vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+}
+
+.auth-card form {
+    display: grid;
+    gap: 16px;
+}
+
+.auth-card form p {
+    margin: 0;
+}
+
+.auth-card form br {
+    display: none;
+}
+
+.auth-card label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.auth-card input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid #7b90a8;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+
+.auth-card :is(input, button, a):focus-visible {
+    outline: 3px solid #2f75c2;
+    outline-offset: 2px;
+}
+
+.auth-card small {
+    display: block;
+    margin-top: 5px;
+    color: #506174;
+}
+
+.auth-card button {
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #174a81;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-card button:hover {
+    background: #123b68;
+}
+
+.auth-card [role="alert"],
+.auth-card [role="status"] {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.auth-card [role="alert"] {
+    background: #fef0f0;
+    color: #8c2530;
+}
+
+.auth-card [role="status"] {
+    background: #e9f6ee;
+    color: #225839;
+}
+
+.auth-footer {
+    margin: 20px 0 0;
+    color: #506174;
+    text-align: center;
+}
+
+.auth-footer a {
+    color: #174a81;
+    font-weight: 600;
+}

@@ -7,7 +7,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VisualCalendar</title>
-    <c:url var="calendarCss" value="/assets/css/calendar.css" />
+    <c:url var="calendarCss" value="/assets/css/calendar.css">
+        <c:param name="v" value="2" />
+    </c:url>
     <link rel="stylesheet" href="<c:out value='${calendarCss}' />">
 </head>
 <body>
@@ -26,6 +28,14 @@
             <a href="<c:out value='${previousWeekUrl}' />">← Предыдущая неделя</a>
             <a href="<c:out value='${nextWeekUrl}' />">Следующая неделя →</a>
         </nav>
+
+        <c:url var="logoutUrl" value="/logout" />
+        <form class="logout-form" method="post" action="<c:out value='${logoutUrl}' />">
+            <button type="submit">
+                <span class="logout-icon" aria-hidden="true"></span>
+                Выйти
+            </button>
+        </form>
     </header>
 
     <div class="calendar-scroll" role="region" aria-label="Недельный календарь" tabindex="0">

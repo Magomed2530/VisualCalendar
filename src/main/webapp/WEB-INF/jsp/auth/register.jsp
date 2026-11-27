@@ -6,9 +6,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Регистрация — VisualCalendar</title>
+    <c:url var="authCss" value="/assets/css/auth.css" />
+    <link rel="stylesheet" href="<c:out value='${authCss}' />">
 </head>
-<body>
-<main>
+<body class="auth-page">
+<main class="auth-card">
     <h1>Регистрация</h1>
     <c:if test="${registered}">
         <p role="status">Аккаунт создан.</p>
@@ -36,6 +38,10 @@
         </p>
         <button type="submit">Зарегистрироваться</button>
     </form>
+    <c:url var="loginUrl" value="/login" />
+    <p class="auth-footer">
+        Уже есть аккаунт? <a href="<c:out value='${loginUrl}' />">Войти</a>
+    </p>
 </main>
 </body>
 </html>
