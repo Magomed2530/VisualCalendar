@@ -18,6 +18,13 @@ public class JdbcUserRepository implements UserRepository {
             ON CONFLICT (email) DO NOTHING
             RETURNING id, email, username, password_hash
             """;
+    /* (при создании таблицы для email делали условие UNIQUE)
+    ON CONFLICT (email) DO NOTHING - если такое адрес уже есть,
+    то PostgreSQL пропускает вставку и сохраняет существующую запись.
+
+    RETURNING возвращает ResultSet — это абстрактный указатель на набор строк
+    Но если будет CONFLICT (email), то вернет 0 строк
+     */
 
     private static final String FIND_BY_EMAIL = """
             SELECT id, email, username, password_hash
@@ -35,7 +42,10 @@ public class JdbcUserRepository implements UserRepository {
     public Optional<User> create(String email, String username, String passwordHash)
             throws SQLException {
         try (Connection connection = dataSource.getConnection();
+             // PreparedStatement нужно для безопасности от SQL-инъекции
+             // чтобы передевать параметры в "?", а не склейкой строк
              PreparedStatement statement = connection.prepareStatement(CREATE_USER)) {
+            // нумерация в JDBC начинается с единицы
             statement.setString(1, email);
             statement.setString(2, username);
             statement.setString(3, passwordHash);
@@ -46,6 +56,7 @@ public class JdbcUserRepository implements UserRepository {
     @Override
     public Optional<User> findByEmail(String email) throws SQLException {
         try (Connection connection = dataSource.getConnection();
+             // PreparedStatement - чтобы передавать параметры через "?"
              PreparedStatement statement = connection.prepareStatement(FIND_BY_EMAIL)) {
             statement.setString(1, email);
             return readUser(statement);
@@ -54,10 +65,12 @@ public class JdbcUserRepository implements UserRepository {
 
     private static Optional<User> readUser(PreparedStatement statement) throws SQLException {
         try (ResultSet rows = statement.executeQuery()) {
+            // если ResultSet пустой, то next() вернет false
             if (!rows.next()) {
                 return Optional.empty();
             }
-
+            // создаем User из данных из ResultSet, но еще оборачиваем в Optional,
+            // чтобы вызывающий мог проверить наличие результата (что не null вернет метод)
             return Optional.of(new User(
                     rows.getLong("id"),
                     rows.getString("email"),

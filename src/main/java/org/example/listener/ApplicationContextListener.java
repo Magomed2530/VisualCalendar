@@ -24,34 +24,50 @@ public class ApplicationContextListener implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
+        /*
+        PGSimpleDataSource хранит настройки и умеет открывать соединения.
+        В этих строках я задаю, куда подключаться и под какой ролью.
+        Само соединение откроется чуть позже, при вызове getConnection().
+         */
         PGSimpleDataSource dataSource = new PGSimpleDataSource();
+        // requiredEnv() получает значение переменной окружения.
+        // Например, для requiredEnv("DB_URL") будет "jdbc:postgresql://localhost:5432/visualcalendar"
+        // setURL сохраняет ее в dataSource
         dataSource.setURL(requiredEnv("DB_URL"));
         dataSource.setUser(requiredEnv("DB_USER"));
         dataSource.setPassword(requiredEnv("DB_PASSWORD"));
+        // setConnectTimeout() - задает драйверу тайм-аут в секундах при установлении сетевого соединения.
         dataSource.setConnectTimeout(5);
 
+
+        /*
+        Три JDBC-объекта, и у каждого своя роль:
+        1) Connection - Открытое соединение Java-приложения с PostgreSQL.
+        2) PreparedStatement - Подготовленный через это соединение SQL-запрос.
+        3) ResultSet - Результат выполнения запроса. Именно его возвращает executeQuery().
+         */
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement("SELECT id FROM users LIMIT 1")) {
+             PreparedStatement statement = connection.prepareStatement("SELECT id FROM users LIMIT 1")) {
+            // try c ресурсами сам закроет сначала statement, потом connection
             statement.executeQuery().close();
         } catch (SQLException exception) {
             throw new IllegalStateException(
                     "Не удалось подключиться к PostgreSQL или прочитать таблицу users",
                     exception);
         }
+        // после успешной проверки слушатель сохраняет в ServletContext два объекта:
+        // 1) настроенный PGSimpleDataSource
+        // 2) JdbcUserRepository, который получил этот dataSource через конструктор
 
         event.getServletContext().setAttribute(DATA_SOURCE_ATTRIBUTE, dataSource);
         LOGGER.info("Подключение к PostgreSQL проверено, таблица users доступна");
 
-        event.getServletContext().setAttribute(
-                USER_REPOSITORY_ATTRIBUTE,
-                new JdbcUserRepository(dataSource)
-        );
-
+        event.getServletContext().setAttribute(USER_REPOSITORY_ATTRIBUTE, new JdbcUserRepository(dataSource));
         LOGGER.info("Подключение к PostgreSQL проверено, репозиторий пользователей готов");
     }
 
     private static String requiredEnv(String name) {
+        // getenv() читает переменную из окружения процесса tomcat
         String value = System.getenv(name);
 
         if (value == null || value.isEmpty()) {
