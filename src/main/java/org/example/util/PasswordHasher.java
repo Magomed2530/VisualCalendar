@@ -2,7 +2,9 @@ package org.example.util;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
+import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
@@ -25,10 +27,52 @@ public final class PasswordHasher {
     private PasswordHasher() {
     }
 
+    // при РЕГИСТРАЦИИ hash() создает новую случайную соль
     public static String hash(String password) {
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);
+        return hashWithSalt(password, salt);
+    }
 
+    // При ВХОДЕ matches():
+    /* 1) разбивает сохранённую строку по знакам $,
+    достаёт из неё ту же соль и вычисляет хеш введённого пароля с этой солью.
+       2) Если совпал результат, пароль подошёл.
+     */
+    public static boolean matches(String password, String storedHash) {
+        if (password == null || storedHash == null) {
+            return false;
+        }
+
+        // Аргумент -1 сохраняет даже пустые части в конце.
+        /*
+        parts[0]	Название алгоритма pbkdf2-sha256
+        parts[1]	Число итераций 600000
+        parts[2]	Соль в Base64
+        parts[3]	Хеш в Base64
+         */
+        String[] parts = storedHash.split("\\$", -1);
+        if (parts.length != 4 || !"pbkdf2-sha256".equals(parts[0])
+                || !Integer.toString(ITERATIONS).equals(parts[1])) {
+            return false;
+        }
+
+        try {
+            byte[] salt = Base64.getDecoder().decode(parts[2]);
+            if (salt.length != 16) {
+                return false;
+            }
+
+            String candidate = hashWithSalt(password, salt);
+            return MessageDigest.isEqual(
+                    candidate.getBytes(StandardCharsets.UTF_8),
+                    storedHash.getBytes(StandardCharsets.UTF_8));
+        } catch (IllegalArgumentException exception) {
+            return false;
+        }
+    }
+
+    private static String hashWithSalt(String password, byte[] salt) {
         char[] passwordChars = password.toCharArray();
         // PBEKeySpec - объект коробка, содержит пароль(в виде байтов), соль, кол-во итераций, длину ключа
         // Он передается в криптографический алгоритм

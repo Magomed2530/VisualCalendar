@@ -2,26 +2,49 @@ package org.example.service;
 
 import org.example.repository.UserRepository;
 import org.example.util.PasswordHasher;
+import org.example.model.User;
 
 import java.sql.SQLException;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import java.util.Optional;
+
 
 public class AuthService {
 
     // [Что-то без пробелов и @] + @ + [Что-то без пробелов и @] + . + [Что-то без пробелов и @]
     private static final Pattern EMAIL_PATTERN = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
-
+    private static final String DUMMY_HASH = PasswordHasher.hash("no-account-placeholder");
     private final UserRepository userRepository;
 
     public AuthService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
-    public RegistrationResult register(String email, String username, String password)
-            throws SQLException {
+    private static String normalizeEmail(String email) {
         // Local.ROOT, чтобы приводить строку к нижнему регистру по строгим международным правилам, а не по правилам той страны, где случайно оказался сервер
-        String normalizedEmail = email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
+        return email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    public Optional<User> authenticate(String email, String password) throws SQLException {
+        String normalizedEmail = normalizeEmail(email);
+
+        if (normalizedEmail.length() > 254 || !EMAIL_PATTERN.matcher(normalizedEmail).matches()
+                || password == null || password.isEmpty()
+                || password.codePointCount(0, password.length()) > 128) {
+            return Optional.empty();
+        }
+
+        Optional<User> user = userRepository.findByEmail(normalizedEmail);
+        /* user имеет тип Optional<User>
+        map(func) применяет функцию к тому, что внутри optional
+         */
+        String storedHash = user.map(User::passwordHash).orElse(DUMMY_HASH);
+        return PasswordHasher.matches(password, storedHash) ? user : Optional.empty();
+    }
+
+    public RegistrationResult register(String email, String username, String password) throws SQLException {
+        String normalizedEmail = normalizeEmail(email);
         String normalizedUsername = username == null ? "" : username.strip();
 
         // длина почты не может быть больше 254 (RFC 5321)
