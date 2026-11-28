@@ -8,10 +8,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${formTitle}" /> — VisualCalendar</title>
-    <c:url var="authCss" value="/assets/css/auth.css" />
+    <c:url var="authCss" value="/assets/css/auth.css">
+        <c:param name="v" value="3" />
+    </c:url>
     <link rel="stylesheet" href="<c:out value='${authCss}' />">
     <c:url var="themeCss" value="/assets/css/dark.css" />
     <link rel="stylesheet" href="<c:out value='${themeCss}' />">
+    <c:if test="${editing}">
+        <c:url var="calendarJs" value="/assets/js/calendar.js" />
+        <script src="<c:out value='${calendarJs}' />" defer></script>
+    </c:if>
 </head>
 <body class="auth-page">
 <main class="auth-card">
@@ -55,6 +61,17 @@
         </p>
         <button type="submit"><c:out value="${editing ? 'Сохранить изменения' : 'Сохранить задачу'}" /></button>
     </form>
+
+    <c:if test="${editing}">
+        <c:url var="deleteTaskUrl" value="/calendar/tasks/delete" />
+        <form class="task-delete-form task-edit-delete" method="post" action="<c:out value='${deleteTaskUrl}' />">
+            <input type="hidden" name="taskId" value="${taskId}">
+            <button class="task-delete-button" type="submit">
+                <span class="task-delete-icon" aria-hidden="true"></span>
+                Удалить задачу
+            </button>
+        </form>
+    </c:if>
 
     <p class="auth-footer"><a href="<c:out value='${calendarUrl}' />">Вернуться в календарь</a></p>
 </main>

@@ -115,3 +115,55 @@
     color: #174a81;
     font-weight: 600;
 }
+
+.auth-card .task-edit-delete {
+    margin-top: 12px;
+}
+
+.task-edit-delete .task-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    border: 1px solid #e6b7c0;
+    background: #fff6f7;
+    color: #982741;
+}
+
+.task-edit-delete .task-delete-button:is(:hover, :focus-visible) {
+    background: #fce8ec;
+}
+
+.task-delete-icon {
+    position: relative;
+    width: 11px;
+    height: 10px;
+    margin-top: 4px;
+    border: 1.5px solid currentColor;
+    border-top: 0;
+    border-radius: 0 0 2px 2px;
+}
+
+.task-delete-icon::before,
+.task-delete-icon::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    background: currentColor;
+}
+
+.task-delete-icon::before {
+    top: -3px;
+    width: 15px;
+    height: 1.5px;
+    border-radius: 1px;
+}
+
+.task-delete-icon::after {
+    top: -6px;
+    width: 5px;
+    height: 2px;
+    border-radius: 1px 1px 0 0;
+}
