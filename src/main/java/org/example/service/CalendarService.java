@@ -39,7 +39,7 @@ public class CalendarService {
             String endLabel = task.endAt().toLocalDate().equals(day)
                     ? task.endAt().format(TIME_FORMAT)
                     : "24:00";
-            TaskCard card = new TaskCard(task.id(), task.title(), startLabel + "–" + endLabel,
+            TaskCard card = new TaskCard(task.id(), task.title(), task.description(), startLabel + "–" + endLabel,
                     task.color(), startMinute, durationMinutes);
 
             cardsByDay.computeIfAbsent(day, ignored -> new ArrayList<>()).add(card);
@@ -51,6 +51,7 @@ public class CalendarService {
     public record TaskCard(
             long id,
             String title,
+            String description,
             String timeLabel,
             String color,
             double startMinute,

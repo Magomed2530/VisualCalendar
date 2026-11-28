@@ -8,10 +8,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VisualCalendar</title>
     <c:url var="calendarCss" value="/assets/css/calendar.css">
-        <c:param name="v" value="6" />
+        <c:param name="v" value="7" />
     </c:url>
     <link rel="stylesheet" href="<c:out value='${calendarCss}' />">
-    <c:url var="themeCss" value="/assets/css/dark.css" />
+    <c:url var="themeCss" value="/assets/css/dark.css">
+        <c:param name="v" value="2" />
+    </c:url>
     <link rel="stylesheet" href="<c:out value='${themeCss}' />">
     <c:url var="calendarJs" value="/assets/js/calendar.js" />
     <script src="<c:out value='${calendarJs}' />" defer></script>
@@ -67,6 +69,9 @@
                             <input type="hidden" name="taskId" value="${task.id}">
                             <button type="submit" aria-label="Удалить задачу <c:out value='${task.title}' />">Удалить</button>
                         </form>
+                        <c:if test="${not empty task.description}">
+                            <p class="calendar-task-notes"><c:out value="${task.description}" /></p>
+                        </c:if>
                     </li>
                 </c:forEach>
             </ul>
@@ -103,6 +108,9 @@
                            title="<c:out value='${card.title}' /> · <c:out value='${card.timeLabel}' />">
                             <strong class="calendar-task-title"><c:out value="${card.title}" /></strong>
                             <span class="calendar-task-time"><c:out value="${card.timeLabel}" /></span>
+                            <c:if test="${not empty card.description}">
+                                <span class="calendar-task-description"><c:out value="${card.description}" /></span>
+                            </c:if>
                         </a>
                     </c:forEach>
                 </div>

@@ -180,6 +180,7 @@ body {
 
 .calendar-task {
     position: absolute;
+    container-type: size;
     inset-inline: 3px;
     top: calc(var(--task-start) * var(--hour-height) / 60);
     height: calc(var(--task-duration) * var(--hour-height) / 60);
@@ -203,7 +204,8 @@ body {
 }
 
 .calendar-task-title,
-.calendar-task-time {
+.calendar-task-time,
+.calendar-task-description {
     display: block;
     padding-inline: 4px;
     overflow: hidden;
@@ -211,9 +213,30 @@ body {
     white-space: nowrap;
 }
 
-.calendar-task-time {
+.calendar-task-time,
+.calendar-task-description,
+.calendar-task-notes {
     color: #38536e;
+}
+
+.calendar-task-time {
     font-variant-numeric: tabular-nums;
+}
+
+.calendar-task-notes {
+    margin: 6px 0 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.calendar-task-description {
+    display: none;
+}
+
+@container (min-height: 44px) {
+    .calendar-task-description {
+        display: block;
+    }
 }
 
 .task-delete-form {
