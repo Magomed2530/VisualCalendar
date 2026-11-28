@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.example.listener.ApplicationContextListener;
 import org.example.service.TaskService;
+import org.example.model.Task;
 
 import java.io.IOException;
 import java.time.DateTimeException;
@@ -53,7 +54,9 @@ public class CalendarServlet extends HttpServlet {
             LocalDate monday = weekDays.getFirst();
 
             long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
-            request.setAttribute("tasks", taskService.findByWeek(userId, monday));
+            List<Task> tasks = taskService.findByWeek(userId, monday);
+            request.setAttribute("tasks", tasks);
+            request.setAttribute("taskCardsByDay", calendarService.getTaskCardsByDay(tasks));
 
             request.setAttribute("weekDays", weekDays);
             request.setAttribute("previousWeek", monday.minusWeeks(1));

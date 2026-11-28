@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VisualCalendar</title>
     <c:url var="calendarCss" value="/assets/css/calendar.css">
-        <c:param name="v" value="2" />
+        <c:param name="v" value="3" />
     </c:url>
     <link rel="stylesheet" href="<c:out value='${calendarCss}' />">
 </head>
@@ -41,8 +41,8 @@
     </header>
 
     <c:if test="${not empty tasks}">
-        <section aria-labelledby="week-tasks">
-            <h2 id="week-tasks">Задачи на неделю</h2>
+        <details class="calendar-task-list">
+            <summary>Список задач на неделю</summary>
             <ul>
                 <c:forEach var="task" items="${tasks}">
                     <li>
@@ -52,7 +52,7 @@
                     </li>
                 </c:forEach>
             </ul>
-        </section>
+        </details>
     </c:if>
 
     <div class="calendar-scroll" role="region" aria-label="Недельный календарь" tabindex="0">
@@ -75,6 +75,14 @@
                 <div class="calendar-day">
                     <c:forEach var="hour" begin="0" end="23">
                         <div class="calendar-slot" aria-hidden="true"></div>
+                    </c:forEach>
+                    <c:forEach var="card" items="${taskCardsByDay[day]}">
+                        <article class="calendar-task"
+                                 style="--task-start: ${card.startMinute}; --task-duration: ${card.durationMinutes}; --task-color: <c:out value='${card.color}' />;"
+                                 title="<c:out value='${card.title}' /> · <c:out value='${card.timeLabel}' />">
+                            <strong class="calendar-task-title"><c:out value="${card.title}" /></strong>
+                            <span class="calendar-task-time"><c:out value="${card.timeLabel}" /></span>
+                        </article>
                     </c:forEach>
                 </div>
             </c:forEach>

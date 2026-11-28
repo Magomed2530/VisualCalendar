@@ -159,3 +159,40 @@ body {
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;
 }
+
+.calendar-task-list {
+    margin-bottom: 16px;
+}
+
+.calendar-task-list summary {
+    width: fit-content;
+    color: #174a81;
+    cursor: pointer;
+}
+
+.calendar-task {
+    position: absolute;
+    inset-inline: 3px;
+    top: calc(var(--task-start) * var(--hour-height) / 60);
+    height: calc(var(--task-duration) * var(--hour-height) / 60);
+    overflow: hidden;
+    border-inline-start: 4px solid var(--task-color);
+    border-radius: 4px;
+    background: #e8f1fc;
+    color: #192535;
+    font: 0.75rem/1.2 system-ui, sans-serif;
+}
+
+.calendar-task-title,
+.calendar-task-time {
+    display: block;
+    padding-inline: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calendar-task-time {
+    color: #38536e;
+    font-variant-numeric: tabular-nums;
+}
