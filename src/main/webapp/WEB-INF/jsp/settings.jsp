@@ -1,4 +1,6 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%--
+    Страница настроек аккаунта. Показывает сохранённую тему и высоту строк и отправляет выбранные значения в SettingsServlet.
+--%><%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html lang="ru" data-theme="${userSettings.theme}">

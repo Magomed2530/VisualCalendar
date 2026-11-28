@@ -1,3 +1,5 @@
+// Обрабатывает создание задачи. GET открывает форму, POST передаёт поля сервису и при успехе открывает неделю новой задачи.
+
 package org.example.servlet;
 
 import jakarta.servlet.ServletException;
@@ -54,6 +56,7 @@ public class CreateTaskServlet extends HttpServlet {
         try {
             Task task = taskService.create(userId, title, description, start, end, color);
             LOGGER.info("Создана задача с ID {}", task.id());
+            // Ответ 303 переводит браузер с отправки формы на GET календаря. Обновление страницы повторит GET.
             response.setStatus(HttpServletResponse.SC_SEE_OTHER);
             response.setHeader("Location", request.getContextPath()
                     + "/calendar?week=" + task.startAt().toLocalDate());

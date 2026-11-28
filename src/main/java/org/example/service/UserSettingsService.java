@@ -1,3 +1,5 @@
+// Проверяет варианты темы и высоты строк. Возвращает значения по умолчанию, пока пользователь не сохранил свой выбор.
+
 package org.example.service;
 
 import org.example.model.UserSettings;

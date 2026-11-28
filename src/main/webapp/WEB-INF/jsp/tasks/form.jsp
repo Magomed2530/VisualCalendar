@@ -1,4 +1,6 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%--
+    Общая форма создания и редактирования задачи. При редактировании показывает сохранённые поля и отдельную кнопку удаления.
+--%><%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="editing" value="${not empty taskId}" />
 <c:set var="formTitle" value="${editing ? 'Редактирование задачи' : 'Новая задача'}" />

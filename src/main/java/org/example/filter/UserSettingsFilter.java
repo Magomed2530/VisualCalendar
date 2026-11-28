@@ -1,3 +1,5 @@
+// Загружает тему и высоту строк перед показом защищённой JSP. При ошибке чтения использует настройки по умолчанию.
+
 package org.example.filter;
 
 import jakarta.servlet.DispatcherType;
@@ -41,6 +43,7 @@ public class UserSettingsFilter extends HttpFilter {
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
+        // Фильтр срабатывает перед отображением JSP. ID уже передан фильтром входа.
         UserSettings settings = UserSettings.DEFAULTS;
         if (request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE) instanceof Long userId) {
             try {

@@ -1,3 +1,5 @@
+// Обрабатывает вход в аккаунт. При успешной проверке создаёт или обновляет сессию и сохраняет в ней ID пользователя.
+
 package org.example.servlet;
 
 import jakarta.servlet.ServletException;
@@ -72,6 +74,7 @@ public class LoginServlet extends HttpServlet {
         // сам ВХОД
 
         HttpSession session = request.getSession();
+        // После успешного входа обновляем идентификатор сессии.
         request.changeSessionId();
         session.setAttribute(USER_ID_ATTRIBUTE, user.get().id());
 

@@ -1,3 +1,5 @@
+# Правила Git для исключения результатов сборки и локальных файлов редакторов.
+
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

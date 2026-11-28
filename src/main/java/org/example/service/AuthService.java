@@ -1,3 +1,5 @@
+// Содержит логику регистрации и входа. Проверяет поля, приводит почту к единому виду и работает с хешем пароля через PasswordHasher.
+
 package org.example.service;
 
 import org.example.repository.UserRepository;
@@ -14,6 +16,7 @@ public class AuthService {
 
     // [Что-то без пробелов и @] + @ + [Что-то без пробелов и @] + . + [Что-то без пробелов и @]
     private static final Pattern EMAIL_PATTERN = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
+    // Запасной хеш позволяет выполнить проверку пароля и для почты, которой нет в базе.
     private static final String DUMMY_HASH = PasswordHasher.hash("no-account-placeholder");
     private final UserRepository userRepository;
 

@@ -1,3 +1,5 @@
+// Обрабатывает GET /calendar. Загружает задачи владельца на выбранную неделю и передаёт даты, список задач и карточки в calendar.jsp.
+
 package org.example.servlet;
 
 import jakarta.servlet.ServletException;
@@ -55,6 +57,7 @@ public class CalendarServlet extends HttpServlet {
 
             long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
             List<Task> tasks = taskService.findByWeek(userId, monday);
+            // JSP получает задачи для списка и карточки, сгруппированные по дням, для сетки.
             request.setAttribute("tasks", tasks);
             request.setAttribute("taskCardsByDay", calendarService.getTaskCardsByDay(tasks));
 

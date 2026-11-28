@@ -1,3 +1,5 @@
+// При запуске приложения настраивает подключение к PostgreSQL. Подготавливает таблицу настроек и сохраняет сервисы и репозитории в ServletContext.
+
 package org.example.listener;
 
 import org.example.repository.jdbc.JdbcUserRepository;
@@ -81,6 +83,7 @@ public class ApplicationContextListener implements ServletContextListener {
         event.getServletContext().setAttribute(TASK_SERVICE_ATTRIBUTE, new TaskService(taskRepository));
         LOGGER.info("Репозиторий и сервис задач готовы");
 
+        // Таблица настроек создаётся только при первом запуске с базой, где её ещё нет.
         try (Connection connection = dataSource.getConnection()) {
             initializeSettingsTable(connection);
         } catch (SQLException | IOException exception) {
@@ -90,6 +93,7 @@ public class ApplicationContextListener implements ServletContextListener {
                 new UserSettingsService(new JdbcUserSettingsRepository(dataSource)));
     }
 
+    // Код 42P01 означает отсутствие таблицы. При других ошибках создание таблицы не запускается.
     private static void initializeSettingsTable(Connection connection) throws SQLException, IOException {
         try (PreparedStatement check = connection.prepareStatement(
                 "SELECT theme, density FROM user_settings WHERE FALSE")) {

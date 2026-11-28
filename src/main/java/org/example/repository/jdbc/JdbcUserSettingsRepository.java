@@ -1,3 +1,5 @@
+// Читает и сохраняет настройки в PostgreSQL. Повторное сохранение обновляет существующую запись пользователя.
+
 package org.example.repository.jdbc;
 
 import org.example.model.UserSettings;
@@ -18,6 +20,7 @@ public class JdbcUserSettingsRepository implements UserSettingsRepository {
             SELECT theme, density FROM user_settings WHERE user_id = ?
             """;
 
+    // INSERT создаёт настройки при первом сохранении. ON CONFLICT обновляет их при следующих сохранениях.
     private static final String SAVE_SETTINGS = """
             INSERT INTO user_settings (user_id, theme, density)
             VALUES (?, ?, ?)

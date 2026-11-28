@@ -1,3 +1,5 @@
+// Открывает и сохраняет настройки аккаунта. После сохранения возвращает пользователя к той неделе, с которой он пришёл.
+
 package org.example.servlet;
 
 import jakarta.servlet.ServletException;
@@ -61,6 +63,7 @@ public class SettingsServlet extends HttpServlet {
 
         LOGGER.info("Настройки пользователя {} сохранены", userId);
         response.setStatus(HttpServletResponse.SC_SEE_OTHER);
+        // Переход использует неделю, которую пользователь просматривал перед открытием настроек.
         response.setHeader("Location", request.getContextPath() + "/calendar?week=" + week);
     }
 

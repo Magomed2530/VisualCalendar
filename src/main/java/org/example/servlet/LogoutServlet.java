@@ -1,3 +1,5 @@
+// Обрабатывает выход из аккаунта. Завершает сессию при POST и перенаправляет на страницу входа.
+
 package org.example.servlet;
 
 import jakarta.servlet.annotation.WebServlet;

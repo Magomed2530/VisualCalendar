@@ -1,3 +1,5 @@
+// Обрабатывает POST для удаления задачи владельца. Использует дату удалённой задачи для возврата к нужной неделе.
+
 package org.example.servlet;
 
 import jakarta.servlet.ServletException;

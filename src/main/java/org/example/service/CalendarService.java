@@ -1,3 +1,5 @@
+// Выбирает семь дней недели и готовит карточки для календаря. Вычисляет положение каждой задачи и группирует карточки по датам.
+
 package org.example.service;
 
 import org.example.model.Task;
@@ -32,6 +34,7 @@ public class CalendarService {
 
         for (Task task : tasks) {
             LocalDate day = task.startAt().toLocalDate();
+            // Начало считается в минутах от полуночи, длительность берётся из разницы между началом и окончанием.
             double startMinute = task.startAt().toLocalTime().toNanoOfDay() / NANOS_PER_MINUTE;
             double durationMinutes = Duration.between(task.startAt(), task.endAt()).toNanos() / NANOS_PER_MINUTE;
 
@@ -42,6 +45,7 @@ public class CalendarService {
             TaskCard card = new TaskCard(task.id(), task.title(), task.description(), startLabel + "–" + endLabel,
                     task.color(), startMinute, durationMinutes);
 
+            // Список для даты создаётся при первой задаче этого дня и затем пополняется.
             cardsByDay.computeIfAbsent(day, ignored -> new ArrayList<>()).add(card);
         }
 

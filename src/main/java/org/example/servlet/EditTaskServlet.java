@@ -1,3 +1,5 @@
+// Обрабатывает редактирование задачи. GET заполняет форму из базы, а POST сохраняет изменения и открывает неделю с обновлённой задачей.
+
 package org.example.servlet;
 
 import jakarta.servlet.ServletException;
@@ -46,6 +48,7 @@ public class EditTaskServlet extends HttpServlet {
 
         request.setAttribute("title", task.title());
         request.setAttribute("description", task.description());
+        // Поля даты и времени в форме показывают значения с точностью до минуты.
         request.setAttribute("start", task.startAt().truncatedTo(ChronoUnit.MINUTES).toString());
         request.setAttribute("end", task.endAt().truncatedTo(ChronoUnit.MINUTES).toString());
         request.setAttribute("color", task.color().toLowerCase(Locale.ROOT));
@@ -93,6 +96,7 @@ public class EditTaskServlet extends HttpServlet {
             return;
         }
 
+        // После ошибки сохраняем введённые значения в форме, чтобы пользователь мог их исправить.
         request.setAttribute("title", title);
         request.setAttribute("description", description);
         request.setAttribute("start", start);

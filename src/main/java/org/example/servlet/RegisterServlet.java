@@ -1,3 +1,5 @@
+// Обрабатывает регистрацию. Показывает форму, передаёт данные сервису и выводит сообщение о результате.
+
 package org.example.servlet;
 
 import jakarta.servlet.ServletException;
@@ -50,6 +52,7 @@ public class RegisterServlet extends HttpServlet {
             synchronized (session) {
                 // в SUCCESS_ATTRIBUTE - registrationSucceeded ставится Boolean.TRUE в doPost
                 request.setAttribute("registered", Boolean.TRUE.equals(session.getAttribute(SUCCESS_ATTRIBUTE)));
+                // Сообщение об успехе берётся из сессии один раз.
                 session.removeAttribute(SUCCESS_ATTRIBUTE);
             }
         }

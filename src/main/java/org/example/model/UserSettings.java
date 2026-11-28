@@ -1,3 +1,5 @@
+// Настройки одного пользователя. Содержит варианты темы, высоты строк и значения по умолчанию для нового аккаунта.
+
 package org.example.model;
 
 public record UserSettings(Theme theme, Density density) {

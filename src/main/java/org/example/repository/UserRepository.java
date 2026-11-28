@@ -1,3 +1,5 @@
+// Описывает запись нового пользователя и поиск по электронной почте. Реализацию хранилища получает AuthService.
+
 package org.example.repository;
 
 import org.example.model.User;

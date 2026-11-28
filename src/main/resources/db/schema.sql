@@ -1,3 +1,5 @@
+-- Основная схема PostgreSQL. Создаёт пользователей, задачи и ограничения их времени, а также таблицы тегов и связей.
+
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email VARCHAR(254) NOT NULL UNIQUE,
@@ -7,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 BEGIN;
 
+-- Расширение позволяет проверять пересечения интервалов отдельно для каждого пользователя.
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE TABLE IF NOT EXISTS tasks (
@@ -20,8 +23,10 @@ CREATE TABLE IF NOT EXISTS tasks (
     CHECK (color ~ '^#[0-9A-Fa-f]{6}$'),
 
     UNIQUE (user_id, id),
+    -- Задача может закончиться ровно в полночь после даты начала.
     CONSTRAINT tasks_valid_interval
     CHECK (end_at > start_at AND end_at <= date_trunc('day', start_at) + INTERVAL '1 day'),
+    -- Границы диапазона [) позволяют начать следующую задачу в момент окончания предыдущей.
     CONSTRAINT tasks_no_overlap
     EXCLUDE USING gist (user_id WITH =, tsrange(start_at, end_at, '[)') WITH &&)
 );
@@ -37,6 +42,7 @@ CREATE TABLE IF NOT EXISTS tags (
     UNIQUE (user_id, id)
 );
 
+-- Составные внешние ключи связывают только задачи и теги одного владельца.
 CREATE TABLE IF NOT EXISTS task_tags (
     user_id BIGINT NOT NULL,
     task_id BIGINT NOT NULL,

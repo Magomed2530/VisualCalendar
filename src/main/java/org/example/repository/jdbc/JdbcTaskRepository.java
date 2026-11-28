@@ -1,3 +1,5 @@
+// Выполняет SQL для задач через JDBC. Собирает объекты Task из строк результата и учитывает владельца при каждом запросе к задаче.
+
 package org.example.repository.jdbc;
 
 import org.example.model.Task;
@@ -22,6 +24,7 @@ public class JdbcTaskRepository implements TaskRepository {
             RETURNING id, user_id, title, description, start_at, end_at, color
             """;
 
+    // Условия проверяют пересечение задачи с периодом. Задачи, которые только касаются его границы, не попадут в список.
     private static final String FIND_BY_PERIOD = """
             SELECT id, user_id, title, description, start_at, end_at, color
             FROM tasks
@@ -35,6 +38,7 @@ public class JdbcTaskRepository implements TaskRepository {
             WHERE id = ? AND user_id = ?
             """;
 
+    // ID владельца входит в условие обновления. RETURNING отдаёт изменённую запись за один запрос.
     private static final String UPDATE_TASK = """
             UPDATE tasks
             SET title = ?, description = ?, start_at = ?, end_at = ?, color = ?
@@ -42,6 +46,7 @@ public class JdbcTaskRepository implements TaskRepository {
             RETURNING id, user_id, title, description, start_at, end_at, color
             """;
 
+    // Дата начала удалённой задачи нужна для перехода обратно к её неделе.
     private static final String DELETE_TASK = """
         DELETE FROM tasks
         WHERE id = ? AND user_id = ?

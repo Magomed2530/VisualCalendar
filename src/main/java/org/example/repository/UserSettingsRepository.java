@@ -1,3 +1,5 @@
+// Описывает чтение и сохранение темы и высоты строк по ID пользователя.
+
 package org.example.repository;
 
 import org.example.model.UserSettings;

@@ -1,3 +1,5 @@
+// Работает с таблицей users через JDBC. Добавляет аккаунты и загружает их по почте для входа.
+
 package org.example.repository.jdbc;
 
 import org.example.model.User;
@@ -22,7 +24,7 @@ public class JdbcUserRepository implements UserRepository {
     ON CONFLICT (email) DO NOTHING - если такое адрес уже есть,
     то PostgreSQL пропускает вставку и сохраняет существующую запись.
 
-    RETURNING возвращает ResultSet — это абстрактный указатель на набор строк
+    RETURNING возвращает ResultSet - это абстрактный указатель на набор строк
     Но если будет CONFLICT (email), то вернет 0 строк
      */
 

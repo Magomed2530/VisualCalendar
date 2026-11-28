@@ -1,3 +1,5 @@
+// Проверяет поля задачи перед записью и вызывает репозиторий. Преобразует ошибку пересечения времени PostgreSQL в сообщение для формы.
+
 package org.example.service;
 
 import org.example.model.Task;
@@ -59,6 +61,7 @@ public class TaskService {
     }
 
     public List<Task> findByWeek(long userId, LocalDate monday) throws SQLException {
+        // Период начинается в полночь понедельника и заканчивается в полночь следующего понедельника.
         return taskRepository.findByPeriod(userId, monday.atStartOfDay(), monday.plusWeeks(1).atStartOfDay());
     }
 
@@ -114,6 +117,7 @@ public class TaskService {
         return taskId;
     }
 
+    // Код PostgreSQL 23P01 сообщает о нарушении ограничения, которое запрещает пересечение задач.
     private static TimeConflictException taskWriteFailure(SQLException exception) throws SQLException {
         if (EXCLUSION_VIOLATION.equals(exception.getSQLState())) {
             return new TimeConflictException(exception);

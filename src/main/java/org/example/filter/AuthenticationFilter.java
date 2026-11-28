@@ -1,3 +1,5 @@
+// Защищает календарь и вложенные маршруты. Проверяет сессию и передаёт ID вошедшего пользователя сервлету.
+
 package org.example.filter;
 
 import jakarta.servlet.FilterChain;

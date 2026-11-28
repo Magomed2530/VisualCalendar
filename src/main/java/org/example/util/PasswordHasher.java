@@ -1,3 +1,5 @@
+// Создаёт и проверяет хеши паролей с PBKDF2. В сохранённой строке находятся параметры вычисления, случайная соль и результат.
+
 package org.example.util;
 
 import javax.crypto.SecretKeyFactory;
@@ -16,7 +18,7 @@ public final class PasswordHasher {
 
     // SecureRandom - криптостойкий генератор случайных чисел для создания "Соли"
     /*
-    Соль — это случайная строка (16 байт), которая добавляется к паролю перед хешированием.
+    Соль - это случайная строка (16 байт), которая добавляется к паролю перед хешированием.
     Чтобы у пользователей с одинаковым паролем были разные хеши.
      */
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -78,9 +80,9 @@ public final class PasswordHasher {
         // Он передается в криптографический алгоритм
         PBEKeySpec spec = new PBEKeySpec(passwordChars, salt, ITERATIONS, KEY_BITS);
         try {
-            /* PBKDF2WithHmacSHA256 — это название алгоритма.
+            /* PBKDF2WithHmacSHA256 - это название алгоритма.
             Он берет пароль + соль и прогоняет их через HMAC-SHA256 600 000 раз.
-            Результат — массив байтов (32 байта).
+            Результат - массив байтов (32 байта).
             Восстановить пароль из этих 32 байт математически невозможно.
              */
             byte[] hash = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
