@@ -1,0 +1,61 @@
+package org.example.repository.jdbc;
+
+import org.example.model.UserSettings;
+import org.example.model.UserSettings.Density;
+import org.example.model.UserSettings.Theme;
+import org.example.repository.UserSettingsRepository;
+
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Optional;
+
+public class JdbcUserSettingsRepository implements UserSettingsRepository {
+
+    private static final String FIND_SETTINGS = """
+            SELECT theme, density FROM user_settings WHERE user_id = ?
+            """;
+
+    private static final String SAVE_SETTINGS = """
+            INSERT INTO user_settings (user_id, theme, density)
+            VALUES (?, ?, ?)
+            ON CONFLICT (user_id) DO UPDATE
+            SET theme = EXCLUDED.theme, density = EXCLUDED.density
+            """;
+
+    private final DataSource dataSource;
+
+    public JdbcUserSettingsRepository(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
+    @Override
+    public Optional<UserSettings> findByUserId(long userId) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(FIND_SETTINGS)) {
+            statement.setLong(1, userId);
+            try (ResultSet rows = statement.executeQuery()) {
+                if (rows.next()) {
+                    return Optional.of(new UserSettings(
+                            Theme.valueOf(rows.getString("theme")),
+                            Density.valueOf(rows.getString("density"))
+                    ));
+                }
+                return Optional.empty();
+            }
+        }
+    }
+
+    @Override
+    public void save(long userId, UserSettings settings) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(SAVE_SETTINGS)) {
+            statement.setLong(1, userId);
+            statement.setString(2, settings.theme().name());
+            statement.setString(3, settings.density().name());
+            statement.executeUpdate();
+        }
+    }
+}

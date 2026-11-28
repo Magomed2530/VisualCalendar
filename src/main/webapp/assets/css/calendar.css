@@ -122,6 +122,14 @@ body {
     grid-template-columns: 72px repeat(7, minmax(108px, 1fr));
 }
 
+.calendar-grid[data-density="COMPACT"] {
+    --hour-height: 36px;
+}
+
+.calendar-grid[data-density="ROOMY"] {
+    --hour-height: 64px;
+}
+
 .calendar-heading,
 .calendar-hours,
 .calendar-day {

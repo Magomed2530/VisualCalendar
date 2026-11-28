@@ -2,8 +2,10 @@ package org.example.listener;
 
 import org.example.repository.jdbc.JdbcUserRepository;
 import org.example.repository.jdbc.JdbcTaskRepository;
+import org.example.repository.jdbc.JdbcUserSettingsRepository;
 import org.example.repository.TaskRepository;
 import org.example.service.TaskService;
+import org.example.service.UserSettingsService;
 
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -12,6 +14,9 @@ import org.postgresql.ds.PGSimpleDataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -23,6 +28,7 @@ public class ApplicationContextListener implements ServletContextListener {
     public static final String USER_REPOSITORY_ATTRIBUTE = "userRepository";
     public static final String TASK_REPOSITORY_ATTRIBUTE = "taskRepository";
     public static final String TASK_SERVICE_ATTRIBUTE = "taskService";
+    public static final String SETTINGS_SERVICE_ATTRIBUTE = "settingsService";
 
     private static final Logger LOGGER =
             LoggerFactory.getLogger(ApplicationContextListener.class);
@@ -74,6 +80,36 @@ public class ApplicationContextListener implements ServletContextListener {
         event.getServletContext().setAttribute(TASK_REPOSITORY_ATTRIBUTE, taskRepository);
         event.getServletContext().setAttribute(TASK_SERVICE_ATTRIBUTE, new TaskService(taskRepository));
         LOGGER.info("Репозиторий и сервис задач готовы");
+
+        try (Connection connection = dataSource.getConnection()) {
+            initializeSettingsTable(connection);
+        } catch (SQLException | IOException exception) {
+            LOGGER.warn("Не удалось подготовить таблицу user_settings. Проверь права базы или выполни db/user_settings.sql", exception);
+        }
+        event.getServletContext().setAttribute(SETTINGS_SERVICE_ATTRIBUTE,
+                new UserSettingsService(new JdbcUserSettingsRepository(dataSource)));
+    }
+
+    private static void initializeSettingsTable(Connection connection) throws SQLException, IOException {
+        try (PreparedStatement check = connection.prepareStatement(
+                "SELECT theme, density FROM user_settings WHERE FALSE")) {
+            check.executeQuery().close();
+            return;
+        } catch (SQLException exception) {
+            if (!"42P01".equals(exception.getSQLState())) {
+                throw exception;
+            }
+        }
+
+        try (InputStream script = ApplicationContextListener.class.getResourceAsStream("/db/user_settings.sql")) {
+            if (script == null) {
+                throw new IOException("Файл схемы настроек не найден");
+            }
+            String sql = new String(script.readAllBytes(), StandardCharsets.UTF_8);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.executeUpdate();
+            }
+        }
     }
 
     private static String requiredEnv(String name) {

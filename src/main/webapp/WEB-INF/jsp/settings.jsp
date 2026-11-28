@@ -1,0 +1,51 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!doctype html>
+<html lang="ru" data-theme="${userSettings.theme}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Настройки — VisualCalendar</title>
+    <c:url var="authCss" value="/assets/css/auth.css">
+        <c:param name="v" value="2" />
+    </c:url>
+    <c:url var="themeCss" value="/assets/css/dark.css" />
+    <link rel="stylesheet" href="<c:out value='${authCss}' />">
+    <link rel="stylesheet" href="<c:out value='${themeCss}' />">
+</head>
+<body class="auth-page">
+<main class="auth-card">
+    <h1>Настройки</h1>
+    <c:if test="${not empty error}">
+        <p role="alert"><c:out value="${error}" /></p>
+    </c:if>
+
+    <c:url var="settingsUrl" value="/calendar/settings" />
+    <c:url var="calendarUrl" value="/calendar">
+        <c:param name="week" value="${calendarWeek}" />
+    </c:url>
+    <form method="post" action="<c:out value='${settingsUrl}' />">
+        <input type="hidden" name="week" value="${calendarWeek}">
+        <p>
+            <label for="theme">Тема</label>
+            <select id="theme" name="theme">
+                <option value="LIGHT"${userSettings.theme eq 'LIGHT' ? ' selected' : ''}>Светлая</option>
+                <option value="DARK"${userSettings.theme eq 'DARK' ? ' selected' : ''}>Тёмная</option>
+            </select>
+        </p>
+        <p>
+            <label for="density">Высота строк календаря</label>
+            <select id="density" name="density" aria-describedby="density-help">
+                <option value="COMPACT"${userSettings.density eq 'COMPACT' ? ' selected' : ''}>Компактная</option>
+                <option value="STANDARD"${userSettings.density eq 'STANDARD' ? ' selected' : ''}>Обычная</option>
+                <option value="ROOMY"${userSettings.density eq 'ROOMY' ? ' selected' : ''}>Высокая</option>
+            </select>
+            <small id="density-help">Чем выше строки, тем больше места в карточках задач.</small>
+        </p>
+        <button type="submit">Сохранить настройки</button>
+    </form>
+
+    <p class="auth-footer"><a href="<c:out value='${calendarUrl}' />">Вернуться в календарь</a></p>
+</main>
+</body>
+</html>

@@ -3,13 +3,15 @@
 <c:set var="editing" value="${not empty taskId}" />
 <c:set var="formTitle" value="${editing ? 'Редактирование задачи' : 'Новая задача'}" />
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="${userSettings.theme}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${formTitle}" /> — VisualCalendar</title>
     <c:url var="authCss" value="/assets/css/auth.css" />
     <link rel="stylesheet" href="<c:out value='${authCss}' />">
+    <c:url var="themeCss" value="/assets/css/dark.css" />
+    <link rel="stylesheet" href="<c:out value='${themeCss}' />">
 </head>
 <body class="auth-page">
 <main class="auth-card">

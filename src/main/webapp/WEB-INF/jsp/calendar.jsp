@@ -2,15 +2,17 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="${userSettings.theme}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VisualCalendar</title>
     <c:url var="calendarCss" value="/assets/css/calendar.css">
-        <c:param name="v" value="5" />
+        <c:param name="v" value="6" />
     </c:url>
     <link rel="stylesheet" href="<c:out value='${calendarCss}' />">
+    <c:url var="themeCss" value="/assets/css/dark.css" />
+    <link rel="stylesheet" href="<c:out value='${themeCss}' />">
     <c:url var="calendarJs" value="/assets/js/calendar.js" />
     <script src="<c:out value='${calendarJs}' />" defer></script>
 </head>
@@ -31,6 +33,10 @@
             <a href="<c:out value='${nextWeekUrl}' />">Следующая неделя →</a>
             <c:url var="createTaskUrl" value="/calendar/tasks/new" />
             <a href="<c:out value='${createTaskUrl}' />">+ Добавить задачу</a>
+            <c:url var="settingsUrl" value="/calendar/settings">
+                <c:param name="week" value="${weekDays[0]}" />
+            </c:url>
+            <a href="<c:out value='${settingsUrl}' />">Настройки</a>
         </nav>
 
         <c:url var="logoutUrl" value="/logout" />
@@ -68,7 +74,7 @@
     </c:if>
 
     <div class="calendar-scroll" role="region" aria-label="Недельный календарь" tabindex="0">
-        <div class="calendar-grid">
+        <div class="calendar-grid" data-density="${userSettings.density}">
             <div class="calendar-heading">Время</div>
             <c:forEach var="day" items="${weekDays}" varStatus="dayStatus">
                 <div class="calendar-heading">

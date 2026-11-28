@@ -48,3 +48,5 @@ CREATE TABLE IF NOT EXISTS task_tags (
 );
 
 COMMIT;
+
+-- Таблица пользовательских настроек создаётся из db/user_settings.sql при запуске приложения.
