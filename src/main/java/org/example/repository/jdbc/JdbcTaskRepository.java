@@ -8,11 +8,11 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDateTime;
 import java.time.LocalDate;
-import java.util.Optional;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class JdbcTaskRepository implements TaskRepository {
 
@@ -27,6 +27,19 @@ public class JdbcTaskRepository implements TaskRepository {
             FROM tasks
             WHERE user_id = ? AND end_at > ? AND start_at < ?
             ORDER BY start_at, id
+            """;
+
+    private static final String FIND_BY_ID = """
+            SELECT id, user_id, title, description, start_at, end_at, color
+            FROM tasks
+            WHERE id = ? AND user_id = ?
+            """;
+
+    private static final String UPDATE_TASK = """
+            UPDATE tasks
+            SET title = ?, description = ?, start_at = ?, end_at = ?, color = ?
+            WHERE id = ? AND user_id = ?
+            RETURNING id, user_id, title, description, start_at, end_at, color
             """;
 
     private static final String DELETE_TASK = """
@@ -54,12 +67,8 @@ public class JdbcTaskRepository implements TaskRepository {
             statement.setObject(5, endAt);
             statement.setString(6, color);
 
-            try (ResultSet rows = statement.executeQuery()) {
-                if (!rows.next()) {
-                    throw new SQLException("PostgreSQL не вернул созданную задачу");
-                }
-                return readTask(rows);
-            }
+            return readSingleTask(statement)
+                    .orElseThrow(() -> new SQLException("PostgreSQL не вернул созданную задачу"));
         }
     }
 
@@ -83,6 +92,33 @@ public class JdbcTaskRepository implements TaskRepository {
     }
 
     @Override
+    public Optional<Task> findById(long userId, long taskId) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(FIND_BY_ID)) {
+            statement.setLong(1, taskId);
+            statement.setLong(2, userId);
+            return readSingleTask(statement);
+        }
+    }
+
+    @Override
+    public Optional<Task> update(long userId, long taskId, String title, String description,
+                                 LocalDateTime startAt, LocalDateTime endAt, String color)
+            throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(UPDATE_TASK)) {
+            statement.setString(1, title);
+            statement.setString(2, description);
+            statement.setObject(3, startAt);
+            statement.setObject(4, endAt);
+            statement.setString(5, color);
+            statement.setLong(6, taskId);
+            statement.setLong(7, userId);
+            return readSingleTask(statement);
+        }
+    }
+
+    @Override
     public Optional<LocalDate> delete(long userId, long taskId) throws SQLException {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(DELETE_TASK)) {
@@ -94,6 +130,12 @@ public class JdbcTaskRepository implements TaskRepository {
                         ? Optional.of(rows.getObject("task_day", LocalDate.class))
                         : Optional.empty();
             }
+        }
+    }
+
+    private static Optional<Task> readSingleTask(PreparedStatement statement) throws SQLException {
+        try (ResultSet rows = statement.executeQuery()) {
+            return rows.next() ? Optional.of(readTask(rows)) : Optional.empty();
         }
     }
 

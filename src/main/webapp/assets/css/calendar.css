@@ -181,6 +181,17 @@ body {
     background: #e8f1fc;
     color: #192535;
     font: 0.75rem/1.2 system-ui, sans-serif;
+    text-decoration: none;
+}
+
+.calendar-task:hover,
+.calendar-task:focus-visible {
+    background: #dceafb;
+}
+
+.calendar-task:focus-visible {
+    z-index: 1;
+    outline: 2px solid #2f75c2;
 }
 
 .calendar-task-title,
@@ -201,15 +212,32 @@ body {
     display: inline;
 }
 
+.task-edit-link,
 .task-delete-form button {
     margin-inline-start: 8px;
     padding: 3px 8px;
-    border: 1px solid #dfb9bf;
+    border: 1px solid;
     border-radius: 6px;
     background: #fff;
-    color: #962839;
     font: inherit;
     cursor: pointer;
+}
+
+.task-edit-link {
+    display: inline-block;
+    border-color: #cbd6e3;
+    color: #174a81;
+    text-decoration: none;
+}
+
+.task-edit-link:hover,
+.task-edit-link:focus-visible {
+    background: #e8f1fc;
+}
+
+.task-delete-form button {
+    border-color: #dfb9bf;
+    color: #962839;
 }
 
 .task-delete-form button:hover,

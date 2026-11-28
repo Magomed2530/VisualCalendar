@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VisualCalendar</title>
     <c:url var="calendarCss" value="/assets/css/calendar.css">
-        <c:param name="v" value="4" />
+        <c:param name="v" value="5" />
     </c:url>
     <link rel="stylesheet" href="<c:out value='${calendarCss}' />">
     <c:url var="calendarJs" value="/assets/js/calendar.js" />
@@ -52,6 +52,11 @@
                         <strong><c:out value="${task.title}" /></strong>
                         · <c:out value="${fn:replace(task.startAt, 'T', ' ')}" />
                         — <c:out value="${fn:replace(task.endAt, 'T', ' ')}" />
+                        <c:url var="editTaskUrl" value="/calendar/tasks/edit">
+                            <c:param name="taskId" value="${task.id}" />
+                        </c:url>
+                        <a class="task-edit-link" href="<c:out value='${editTaskUrl}' />"
+                           aria-label="Редактировать задачу <c:out value='${task.title}' />">Редактировать</a>
                         <form class="task-delete-form" method="post" action="<c:out value='${deleteTaskUrl}' />">
                             <input type="hidden" name="taskId" value="${task.id}">
                             <button type="submit" aria-label="Удалить задачу <c:out value='${task.title}' />">Удалить</button>
@@ -84,12 +89,15 @@
                         <div class="calendar-slot" aria-hidden="true"></div>
                     </c:forEach>
                     <c:forEach var="card" items="${taskCardsByDay[day]}">
-                        <article class="calendar-task"
-                                 style="--task-start: ${card.startMinute}; --task-duration: ${card.durationMinutes}; --task-color: <c:out value='${card.color}' />;"
-                                 title="<c:out value='${card.title}' /> · <c:out value='${card.timeLabel}' />">
+                        <c:url var="editTaskUrl" value="/calendar/tasks/edit">
+                            <c:param name="taskId" value="${card.id}" />
+                        </c:url>
+                        <a class="calendar-task" href="<c:out value='${editTaskUrl}' />"
+                           style="--task-start: ${card.startMinute}; --task-duration: ${card.durationMinutes}; --task-color: <c:out value='${card.color}' />;"
+                           title="<c:out value='${card.title}' /> · <c:out value='${card.timeLabel}' />">
                             <strong class="calendar-task-title"><c:out value="${card.title}" /></strong>
                             <span class="calendar-task-time"><c:out value="${card.timeLabel}" /></span>
-                        </article>
+                        </a>
                     </c:forEach>
                 </div>
             </c:forEach>

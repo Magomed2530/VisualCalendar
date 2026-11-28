@@ -1,24 +1,33 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="editing" value="${not empty taskId}" />
+<c:set var="formTitle" value="${editing ? 'Редактирование задачи' : 'Новая задача'}" />
 <!doctype html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Новая задача — VisualCalendar</title>
+    <title><c:out value="${formTitle}" /> — VisualCalendar</title>
     <c:url var="authCss" value="/assets/css/auth.css" />
     <link rel="stylesheet" href="<c:out value='${authCss}' />">
 </head>
 <body class="auth-page">
 <main class="auth-card">
-    <h1>Новая задача</h1>
+    <h1><c:out value="${formTitle}" /></h1>
     <c:if test="${not empty error}">
         <p role="alert"><c:out value="${error}" /></p>
     </c:if>
 
-    <c:url var="createTaskUrl" value="/calendar/tasks/new" />
-    <c:url var="calendarUrl" value="/calendar" />
-    <form method="post" action="<c:out value='${createTaskUrl}' />">
+    <c:url var="taskFormUrl" value="${editing ? '/calendar/tasks/edit' : '/calendar/tasks/new'}" />
+    <c:url var="calendarUrl" value="/calendar">
+        <c:if test="${editing}">
+            <c:param name="week" value="${calendarWeek}" />
+        </c:if>
+    </c:url>
+    <form method="post" action="<c:out value='${taskFormUrl}' />">
+        <c:if test="${editing}">
+            <input type="hidden" name="taskId" value="${taskId}">
+        </c:if>
         <p>
             <label for="title">Название</label>
             <input id="title" name="title" type="text" maxlength="120"
@@ -42,7 +51,7 @@
             <label for="color">Цвет</label>
             <input id="color" name="color" type="color" value="<c:out value='${color}' />" required>
         </p>
-        <button type="submit">Сохранить задачу</button>
+        <button type="submit"><c:out value="${editing ? 'Сохранить изменения' : 'Сохранить задачу'}" /></button>
     </form>
 
     <p class="auth-footer"><a href="<c:out value='${calendarUrl}' />">Вернуться в календарь</a></p>

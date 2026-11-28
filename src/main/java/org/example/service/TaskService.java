@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +29,41 @@ public class TaskService {
     public Task create(long userId, String title, String description,
                        String start, String end, String color)
             throws SQLException, TimeConflictException {
+        TaskFields fields = validateFields(title, description, start, end, color, null);
+        try {
+            return taskRepository.create(userId, fields.title(), fields.description(),
+                    fields.startAt(), fields.endAt(), fields.color());
+        } catch (SQLException exception) {
+            throw taskWriteFailure(exception);
+        }
+    }
+
+    public Optional<Task> findById(long userId, String taskIdParameter) throws SQLException {
+        return taskRepository.findById(userId, parseTaskId(taskIdParameter));
+    }
+
+    public Optional<Task> update(long userId, Task existingTask, String title, String description,
+                                 String start, String end, String color)
+            throws SQLException, TimeConflictException {
+        TaskFields fields = validateFields(title, description, start, end, color, existingTask);
+        try {
+            return taskRepository.update(userId, existingTask.id(), fields.title(), fields.description(),
+                    fields.startAt(), fields.endAt(), fields.color());
+        } catch (SQLException exception) {
+            throw taskWriteFailure(exception);
+        }
+    }
+
+    public Optional<LocalDate> delete(long userId, String taskIdParameter) throws SQLException {
+        return taskRepository.delete(userId, parseTaskId(taskIdParameter));
+    }
+
+    public List<Task> findByWeek(long userId, LocalDate monday) throws SQLException {
+        return taskRepository.findByPeriod(userId, monday.atStartOfDay(), monday.plusWeeks(1).atStartOfDay());
+    }
+
+    private static TaskFields validateFields(String title, String description, String start, String end,
+                                            String color, Task existingTask) {
         String cleanTitle = title == null ? "" : title.strip();
         String cleanDescription = description == null ? "" : description.strip();
 
@@ -43,6 +79,11 @@ public class TaskService {
 
         LocalDateTime startAt = parseTime(start);
         LocalDateTime endAt = parseTime(end);
+        if (existingTask != null) {
+            // The form shows minutes. Keep stored seconds when the user leaves a time field as it was.
+            startAt = keepOriginalTime(startAt, existingTask.startAt());
+            endAt = keepOriginalTime(endAt, existingTask.endAt());
+        }
         if (!endAt.isAfter(startAt)) {
             throw new IllegalArgumentException("Время окончания должно быть позже начала.");
         }
@@ -50,18 +91,15 @@ public class TaskService {
             throw new IllegalArgumentException("Задача должна закончиться до конца дня или ровно в полночь.");
         }
 
-        try {
-            return taskRepository.create(userId, cleanTitle,
-                    cleanDescription.isEmpty() ? null : cleanDescription, startAt, endAt, color);
-        } catch (SQLException exception) {
-            if (EXCLUSION_VIOLATION.equals(exception.getSQLState())) {
-                throw new TimeConflictException(exception);
-            }
-            throw exception;
-        }
+        return new TaskFields(cleanTitle, cleanDescription.isEmpty() ? null : cleanDescription,
+                startAt, endAt, color);
     }
 
-    public Optional<LocalDate> delete(long userId, String taskIdParameter) throws SQLException {
+    private static LocalDateTime keepOriginalTime(LocalDateTime submitted, LocalDateTime original) {
+        return submitted.equals(original.truncatedTo(ChronoUnit.MINUTES)) ? original : submitted;
+    }
+
+    private static long parseTaskId(String taskIdParameter) {
         long taskId;
         try {
             taskId = Long.parseLong(taskIdParameter);
@@ -73,11 +111,18 @@ public class TaskService {
             throw new IllegalArgumentException("Укажи корректный ID задачи.");
         }
 
-        return taskRepository.delete(userId, taskId);
+        return taskId;
     }
 
-    public List<Task> findByWeek(long userId, LocalDate monday) throws SQLException {
-        return taskRepository.findByPeriod(userId, monday.atStartOfDay(), monday.plusWeeks(1).atStartOfDay());
+    private static TimeConflictException taskWriteFailure(SQLException exception) throws SQLException {
+        if (EXCLUSION_VIOLATION.equals(exception.getSQLState())) {
+            return new TimeConflictException(exception);
+        }
+        throw exception;
+    }
+
+    private record TaskFields(String title, String description, LocalDateTime startAt,
+                              LocalDateTime endAt, String color) {
     }
 
     private static LocalDateTime parseTime(String value) {

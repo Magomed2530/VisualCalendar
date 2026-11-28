@@ -19,7 +19,7 @@ import java.sql.SQLException;
 public class CreateTaskServlet extends HttpServlet {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CreateTaskServlet.class);
-    private static final String FORM_JSP = "/WEB-INF/jsp/tasks/create.jsp";
+    private static final String FORM_JSP = "/WEB-INF/jsp/tasks/form.jsp";
 
     private TaskService taskService;
 
