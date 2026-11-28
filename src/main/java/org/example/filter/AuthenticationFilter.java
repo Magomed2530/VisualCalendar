@@ -11,7 +11,8 @@ import org.example.servlet.LoginServlet;
 
 import java.io.IOException;
 
-@WebFilter("/calendar")
+// Маска /calendar/* защищает и сам /calendar, и вложенный адрес /calendar/tasks/new
+@WebFilter("/calendar/*")
 public class AuthenticationFilter extends HttpFilter {
 
     @Override
@@ -20,13 +21,14 @@ public class AuthenticationFilter extends HttpFilter {
         HttpSession session = request.getSession(false);
 
         // если ГОСТЬ
-        if (session == null || !(session.getAttribute(LoginServlet.USER_ID_ATTRIBUTE) instanceof Long)) {
+        if (session == null || !(session.getAttribute(LoginServlet.USER_ID_ATTRIBUTE) instanceof Long userId)) {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
 
         // если вошедший пользователь, то передаем запрос следующему
         // обработчику, но фильтров больше нет, так что сразу сервлету пойдет
+        request.setAttribute(LoginServlet.USER_ID_ATTRIBUTE, userId);
         chain.doFilter(request, response);
     }
 }

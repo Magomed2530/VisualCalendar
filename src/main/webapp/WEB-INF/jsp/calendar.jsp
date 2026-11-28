@@ -24,9 +24,11 @@
 
     <header class="calendar-toolbar">
         <h1><c:out value="${pageTitle}" /></h1>
-        <nav class="week-nav" aria-label="Переключение недель">
+        <nav class="week-nav" aria-label="Действия календаря">
             <a href="<c:out value='${previousWeekUrl}' />">← Предыдущая неделя</a>
             <a href="<c:out value='${nextWeekUrl}' />">Следующая неделя →</a>
+            <c:url var="createTaskUrl" value="/calendar/tasks/new" />
+            <a href="<c:out value='${createTaskUrl}' />">+ Добавить задачу</a>
         </nav>
 
         <c:url var="logoutUrl" value="/logout" />
@@ -37,6 +39,21 @@
             </button>
         </form>
     </header>
+
+    <c:if test="${not empty tasks}">
+        <section aria-labelledby="week-tasks">
+            <h2 id="week-tasks">Задачи на неделю</h2>
+            <ul>
+                <c:forEach var="task" items="${tasks}">
+                    <li>
+                        <strong><c:out value="${task.title}" /></strong>
+                        · <c:out value="${fn:replace(task.startAt, 'T', ' ')}" />
+                        — <c:out value="${fn:replace(task.endAt, 'T', ' ')}" />
+                    </li>
+                </c:forEach>
+            </ul>
+        </section>
+    </c:if>
 
     <div class="calendar-scroll" role="region" aria-label="Недельный календарь" tabindex="0">
         <div class="calendar-grid">
