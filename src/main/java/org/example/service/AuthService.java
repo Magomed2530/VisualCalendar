@@ -29,6 +29,7 @@ public class AuthService {
         return email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
     }
 
+    // При входе ищем аккаунт по нормализованной почте и проверяем переданный пароль по хешу.
     public Optional<User> authenticate(String email, String password) throws SQLException {
         String normalizedEmail = normalizeEmail(email);
 
@@ -48,6 +49,7 @@ public class AuthService {
 
     public RegistrationResult register(String email, String username, String password) throws SQLException {
         String normalizedEmail = normalizeEmail(email);
+        // Удаляем пробелы по краям имени перед проверкой длины.
         String normalizedUsername = username == null ? "" : username.strip();
 
         // длина почты не может быть больше 254 (RFC 5321)
@@ -75,6 +77,7 @@ public class AuthService {
                 : RegistrationResult.EMAIL_TAKEN;
     }
 
+    // Передаём сервлету результат проверки, чтобы он мог выбрать сообщение для формы.
     public enum RegistrationResult {
         CREATED(""),
         INVALID_EMAIL("Укажи корректный email длиной до 254 символов."),

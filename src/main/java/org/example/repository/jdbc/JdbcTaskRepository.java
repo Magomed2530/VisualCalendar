@@ -66,12 +66,14 @@ public class JdbcTaskRepository implements TaskRepository {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(CREATE_TASK)) {
             statement.setLong(1, userId);
+            // Связываем оставшиеся параметры INSERT с полями задачи в порядке, указанном в запросе.
             statement.setString(2, title);
             statement.setString(3, description);
             statement.setObject(4, startAt);
             statement.setObject(5, endAt);
             statement.setString(6, color);
 
+            // Читаем созданную строку, которую возвращает RETURNING, вместе с новым ID.
             return readSingleTask(statement)
                     .orElseThrow(() -> new SQLException("PostgreSQL не вернул созданную задачу"));
         }
@@ -86,6 +88,7 @@ public class JdbcTaskRepository implements TaskRepository {
             statement.setObject(2, startInclusive);
             statement.setObject(3, endExclusive);
 
+            // Перебираем все строки результата поиска и превращаем каждую в объект Task.
             List<Task> tasks = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
@@ -96,6 +99,7 @@ public class JdbcTaskRepository implements TaskRepository {
         }
     }
 
+    // Ищем конкретную задачу по паре из её ID и ID владельца.
     @Override
     public Optional<Task> findById(long userId, long taskId) throws SQLException {
         try (Connection connection = dataSource.getConnection();
@@ -117,6 +121,7 @@ public class JdbcTaskRepository implements TaskRepository {
             statement.setObject(3, startAt);
             statement.setObject(4, endAt);
             statement.setString(5, color);
+            // После новых значений передаём ID задачи и владельца для условия WHERE.
             statement.setLong(6, taskId);
             statement.setLong(7, userId);
             return readSingleTask(statement);
@@ -131,6 +136,7 @@ public class JdbcTaskRepository implements TaskRepository {
             statement.setLong(2, userId);
 
             try (ResultSet rows = statement.executeQuery()) {
+                // Если DELETE вернул строку, берём из неё дату начала. Иначе нужная задача не найдена.
                 return rows.next()
                         ? Optional.of(rows.getObject("task_day", LocalDate.class))
                         : Optional.empty();
@@ -144,6 +150,7 @@ public class JdbcTaskRepository implements TaskRepository {
         }
     }
 
+    // Общий способ собрать Task из именованных столбцов, возвращённых разными запросами.
     private static Task readTask(ResultSet row) throws SQLException {
         return new Task(
                 row.getLong("id"),

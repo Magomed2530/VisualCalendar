@@ -22,15 +22,18 @@
         <p role="alert"><c:out value="${error}" /></p>
     </c:if>
 
+    <%-- Готовим адрес отправки настроек и ссылку назад на открытую неделю. --%>
     <c:url var="settingsUrl" value="/calendar/settings" />
     <c:url var="calendarUrl" value="/calendar">
         <c:param name="week" value="${calendarWeek}" />
     </c:url>
+    <%-- Передаём выбранную тему, высоту строк и дату недели в SettingsServlet. --%>
     <form method="post" action="<c:out value='${settingsUrl}' />">
         <input type="hidden" name="week" value="${calendarWeek}">
         <p>
             <label for="theme">Тема</label>
             <select id="theme" name="theme">
+                <%-- Помечаем сохранённый вариант темы как выбранный. Для высоты строк действует то же правило. --%>
                 <option value="LIGHT"${userSettings.theme eq 'LIGHT' ? ' selected' : ''}>Светлая</option>
                 <option value="DARK"${userSettings.theme eq 'DARK' ? ' selected' : ''}>Тёмная</option>
             </select>

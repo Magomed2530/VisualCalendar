@@ -50,6 +50,7 @@ public class JdbcUserRepository implements UserRepository {
             // нумерация в JDBC начинается с единицы
             statement.setString(1, email);
             statement.setString(2, username);
+            // В столбец password_hash передаём результат хеширования, подготовленный сервисом.
             statement.setString(3, passwordHash);
             return readUser(statement);
         }
@@ -66,6 +67,7 @@ public class JdbcUserRepository implements UserRepository {
     }
 
     private static Optional<User> readUser(PreparedStatement statement) throws SQLException {
+        // Один способ чтения результата используется для поиска по почте и добавления с RETURNING.
         try (ResultSet rows = statement.executeQuery()) {
             // если ResultSet пустой, то next() вернет false
             if (!rows.next()) {

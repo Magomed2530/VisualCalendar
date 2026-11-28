@@ -31,6 +31,7 @@ public class TaskService {
     public Task create(long userId, String title, String description,
                        String start, String end, String color)
             throws SQLException, TimeConflictException {
+        // Проверяем входные строки и получаем значения, готовые к записи в базу.
         TaskFields fields = validateFields(title, description, start, end, color, null);
         try {
             return taskRepository.create(userId, fields.title(), fields.description(),
@@ -47,6 +48,7 @@ public class TaskService {
     public Optional<Task> update(long userId, Task existingTask, String title, String description,
                                  String start, String end, String color)
             throws SQLException, TimeConflictException {
+        // При изменении той же задачи используем её сохранённое время для полей, которые пользователь не менял.
         TaskFields fields = validateFields(title, description, start, end, color, existingTask);
         try {
             return taskRepository.update(userId, existingTask.id(), fields.title(), fields.description(),
@@ -67,6 +69,7 @@ public class TaskService {
 
     private static TaskFields validateFields(String title, String description, String start, String end,
                                             String color, Task existingTask) {
+        // Убираем внешние пробелы и отдельно проверяем текст и цвет, полученные из формы.
         String cleanTitle = title == null ? "" : title.strip();
         String cleanDescription = description == null ? "" : description.strip();
 
@@ -80,6 +83,7 @@ public class TaskService {
             throw new IllegalArgumentException("Выбери цвет задачи.");
         }
 
+        // Преобразуем строки из полей даты в LocalDateTime, чтобы сравнить начало и окончание.
         LocalDateTime startAt = parseTime(start);
         LocalDateTime endAt = parseTime(end);
         if (existingTask != null) {
@@ -87,6 +91,7 @@ public class TaskService {
             startAt = keepOriginalTime(startAt, existingTask.startAt());
             endAt = keepOriginalTime(endAt, existingTask.endAt());
         }
+        // Проверяем порядок времени и ограничиваем задачу одним календарным днём с окончанием до полуночи включительно.
         if (!endAt.isAfter(startAt)) {
             throw new IllegalArgumentException("Время окончания должно быть позже начала.");
         }
@@ -103,6 +108,7 @@ public class TaskService {
     }
 
     private static long parseTaskId(String taskIdParameter) {
+        // Преобразуем параметр формы в положительный числовой ID задачи.
         long taskId;
         try {
             taskId = Long.parseLong(taskIdParameter);
@@ -131,6 +137,7 @@ public class TaskService {
 
     private static LocalDateTime parseTime(String value) {
         String message = "Укажи корректную дату и время начала и окончания.";
+        // Разбираем дату строго по формату формы, затем проверяем допустимый диапазон года.
         LocalDateTime time;
         try {
             time = LocalDateTime.parse(value == null ? "" : value, FORM_DATE_TIME);

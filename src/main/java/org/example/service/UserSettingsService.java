@@ -18,10 +18,12 @@ public class UserSettingsService {
     }
 
     public UserSettings get(long userId) throws SQLException {
+        // Читаем личные настройки. При отсутствии строки возвращаем стандартный вариант.
         return repository.findByUserId(userId).orElse(UserSettings.DEFAULTS);
     }
 
     public void save(long userId, String theme, String density) throws SQLException {
+        // Проверяем, что присланные строки совпадают с разрешёнными вариантами темы и высоты.
         UserSettings settings;
         try {
             settings = new UserSettings(Theme.valueOf(theme == null ? "" : theme),
@@ -30,6 +32,7 @@ public class UserSettingsService {
             throw new IllegalArgumentException("Выбери тему и высоту строк из списка.", exception);
         }
 
+        // Передаём проверенные значения репозиторию для сохранения по ID аккаунта.
         repository.save(userId, settings);
     }
 }

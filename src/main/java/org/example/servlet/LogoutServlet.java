@@ -17,13 +17,16 @@ public class LogoutServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) {
+        // Получаем текущую сессию, если она ещё есть.
         HttpSession session = request.getSession(false);
 
         if (session != null) {
+            // Удаляем состояние входа вместе с сессией.
             session.invalidate();
             LOGGER.info("Сессия завершена");
         }
 
+        // После выхода браузер открывает форму входа через GET.
         response.setStatus(HttpServletResponse.SC_SEE_OTHER);
         response.setHeader("Location", request.getContextPath() + "/login");
     }

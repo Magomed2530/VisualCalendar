@@ -33,6 +33,7 @@ public class UserSettingsFilter extends HttpFilter {
     @Override
     public void init(FilterConfig config) throws ServletException {
         super.init(config);
+        // Берём общий сервис, который создал слушатель при запуске приложения.
         Object attribute = config.getServletContext().getAttribute(ApplicationContextListener.SETTINGS_SERVICE_ATTRIBUTE);
         if (!(attribute instanceof UserSettingsService service)) {
             throw new ServletException("Сервис настроек не настроен");
@@ -47,12 +48,14 @@ public class UserSettingsFilter extends HttpFilter {
         UserSettings settings = UserSettings.DEFAULTS;
         if (request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE) instanceof Long userId) {
             try {
+                // Загружаем сохранённый выбор владельца активной сессии.
                 settings = settingsService.get(userId);
             } catch (SQLException exception) {
                 LOGGER.warn("Не удалось прочитать настройки пользователя, применены настройки по умолчанию", exception);
             }
         }
 
+        // Передаём настройки шаблону, чтобы он выбрал тему и высоту строк.
         request.setAttribute("userSettings", settings);
         chain.doFilter(request, response);
     }

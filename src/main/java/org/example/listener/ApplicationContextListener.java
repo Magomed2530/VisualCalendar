@@ -46,6 +46,7 @@ public class ApplicationContextListener implements ServletContextListener {
         // requiredEnv() получает значение переменной окружения.
         // Например, для requiredEnv("DB_URL") будет "jdbc:postgresql://localhost:5432/visualcalendar"
         // setURL сохраняет ее в dataSource
+        // Читаем адрес, имя пользователя и пароль базы из окружения процесса Tomcat.
         dataSource.setURL(requiredEnv("DB_URL"));
         dataSource.setUser(requiredEnv("DB_USER"));
         dataSource.setPassword(requiredEnv("DB_PASSWORD"));
@@ -78,6 +79,7 @@ public class ApplicationContextListener implements ServletContextListener {
         event.getServletContext().setAttribute(USER_REPOSITORY_ATTRIBUTE, new JdbcUserRepository(dataSource));
         LOGGER.info("Подключение к PostgreSQL проверено, репозиторий пользователей готов");
 
+        // Создаём репозиторий задач и передаём его сервису. Оба доступны через ServletContext.
         TaskRepository taskRepository = new JdbcTaskRepository(dataSource);
         event.getServletContext().setAttribute(TASK_REPOSITORY_ATTRIBUTE, taskRepository);
         event.getServletContext().setAttribute(TASK_SERVICE_ATTRIBUTE, new TaskService(taskRepository));
@@ -89,6 +91,7 @@ public class ApplicationContextListener implements ServletContextListener {
         } catch (SQLException | IOException exception) {
             LOGGER.warn("Не удалось подготовить таблицу user_settings. Проверь права базы или выполни db/user_settings.sql", exception);
         }
+        // Регистрируем сервис, который будут использовать страница настроек и фильтр оформления.
         event.getServletContext().setAttribute(SETTINGS_SERVICE_ATTRIBUTE,
                 new UserSettingsService(new JdbcUserSettingsRepository(dataSource)));
     }
@@ -105,6 +108,7 @@ public class ApplicationContextListener implements ServletContextListener {
             }
         }
 
+        // Читаем SQL из ресурсов приложения и выполняем его в уже открытом соединении.
         try (InputStream script = ApplicationContextListener.class.getResourceAsStream("/db/user_settings.sql")) {
             if (script == null) {
                 throw new IOException("Файл схемы настроек не найден");
@@ -120,6 +124,7 @@ public class ApplicationContextListener implements ServletContextListener {
         // getenv() читает переменную из окружения процесса tomcat
         String value = System.getenv(name);
 
+        // Останавливаем настройку подключения, если обязательное значение отсутствует.
         if (value == null || value.isEmpty()) {
             throw new IllegalStateException(
                     "В конфигурации запуска отсутствует переменная " + name);

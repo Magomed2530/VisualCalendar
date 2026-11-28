@@ -9,12 +9,14 @@
     <artifactId>VisualCalendar</artifactId>
     <version>1.0-SNAPSHOT</version>
 
+    <!-- Задаём параметры, которые Maven использует при компиляции проекта. -->
     <properties>
         <maven.compiler.source>27</maven.compiler.source>
         <maven.compiler.target>27</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <!-- Подключаем библиотеки, которые нужны для запуска и работы приложения. -->
     <dependencies>
         <!-- Jakarta Servlet API (для Tomcat 10+) -->
         <dependency>

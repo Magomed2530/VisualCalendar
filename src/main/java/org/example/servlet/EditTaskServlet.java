@@ -41,11 +41,13 @@ public class EditTaskServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
+        // При открытии формы ищем сохранённую задачу с учётом владельца.
         Task task = findTask(request, response, userId);
         if (task == null) {
             return;
         }
 
+        // Подставляем текущие данные задачи в поля общей формы.
         request.setAttribute("title", task.title());
         request.setAttribute("description", task.description());
         // Поля даты и времени в форме показывают значения с точностью до минуты.
@@ -60,6 +62,7 @@ public class EditTaskServlet extends HttpServlet {
             throws ServletException, IOException {
         request.setCharacterEncoding(StandardCharsets.UTF_8.name());
         long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
+        // Перед записью повторно ищем задачу пользователя, чтобы обработать её удаление после открытия формы.
         Task existingTask = findTask(request, response, userId);
         if (existingTask == null) {
             return;
@@ -72,6 +75,7 @@ public class EditTaskServlet extends HttpServlet {
         String color = request.getParameter("color");
 
         try {
+            // Проверяем новые значения и сохраняем их на месте прежней записи.
             Optional<Task> updated = taskService.update(userId, existingTask, title, description, start, end, color);
             if (updated.isEmpty()) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "Задача не найдена.");
@@ -80,6 +84,7 @@ public class EditTaskServlet extends HttpServlet {
 
             Task task = updated.get();
             LOGGER.info("Изменена задача с ID {}", task.id());
+            // При переносе открываем неделю по новой дате начала.
             response.setStatus(HttpServletResponse.SC_SEE_OTHER);
             response.setHeader("Location", request.getContextPath()
                     + "/calendar?week=" + task.startAt().toLocalDate());
@@ -125,6 +130,7 @@ public class EditTaskServlet extends HttpServlet {
 
     private void forwardToForm(HttpServletRequest request, HttpServletResponse response, Task task)
             throws ServletException, IOException {
+        // ID переключает JSP в режим редактирования, а дата используется в ссылке возврата.
         request.setAttribute("taskId", task.id());
         request.setAttribute("calendarWeek", task.startAt().toLocalDate());
         request.getRequestDispatcher(FORM_JSP).forward(request, response);

@@ -39,6 +39,7 @@ public class JdbcUserSettingsRepository implements UserSettingsRepository {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(FIND_SETTINGS)) {
             statement.setLong(1, userId);
+            // Проверяем, есть ли строка настроек для пользователя, и читаем её значения из результата.
             try (ResultSet rows = statement.executeQuery()) {
                 if (rows.next()) {
                     return Optional.of(new UserSettings(
@@ -56,6 +57,7 @@ public class JdbcUserSettingsRepository implements UserSettingsRepository {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(SAVE_SETTINGS)) {
             statement.setLong(1, userId);
+            // Сохраняем имена вариантов из enum. В базе для этих столбцов заданы допустимые значения.
             statement.setString(2, settings.theme().name());
             statement.setString(3, settings.density().name());
             statement.executeUpdate();

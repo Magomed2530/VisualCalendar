@@ -37,6 +37,7 @@ public class CreateTaskServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // Для новой задачи подставляем начальный цвет и открываем общую JSP-форму.
         request.setAttribute("color", "#174a81");
         request.getRequestDispatcher(FORM_JSP).forward(request, response);
     }
@@ -44,9 +45,11 @@ public class CreateTaskServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        // Указываем UTF-8 перед чтением русскоязычных полей формы.
         request.setCharacterEncoding(StandardCharsets.UTF_8.name());
         long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
 
+        // Собираем поля задачи из POST-запроса. ID владельца берётся из атрибута, который поставил фильтр.
         String title = request.getParameter("title");
         String description = request.getParameter("description");
         String start = request.getParameter("start");
@@ -54,6 +57,7 @@ public class CreateTaskServlet extends HttpServlet {
         String color = request.getParameter("color");
 
         try {
+            // Передаём значения сервису. Он проверяет интервал и сохраняет задачу через репозиторий.
             Task task = taskService.create(userId, title, description, start, end, color);
             LOGGER.info("Создана задача с ID {}", task.id());
             // Ответ 303 переводит браузер с отправки формы на GET календаря. Обновление страницы повторит GET.
@@ -74,6 +78,7 @@ public class CreateTaskServlet extends HttpServlet {
             return;
         }
 
+        // После ошибки возвращаем в форму введённый текст, время и цвет.
         request.setAttribute("title", title);
         request.setAttribute("description", description);
         request.setAttribute("start", start);

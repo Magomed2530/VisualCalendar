@@ -1,5 +1,6 @@
 -- Основная схема PostgreSQL. Создаёт пользователей, задачи и ограничения их времени, а также таблицы тегов и связей.
 
+-- Создаём таблицу владельцев задач. Уникальность почты нужна для регистрации и поиска аккаунта.
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email VARCHAR(254) NOT NULL UNIQUE,
@@ -7,11 +8,13 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT NOT NULL
 );
 
+-- Объединяем создание таблиц календаря и ограничений в одну транзакцию.
 BEGIN;
 
 -- Расширение позволяет проверять пересечения интервалов отдельно для каждого пользователя.
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
+-- Связываем каждую задачу с аккаунтом. Удаление аккаунта удаляет его задачи.
 CREATE TABLE IF NOT EXISTS tasks (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -31,8 +34,10 @@ CREATE TABLE IF NOT EXISTS tasks (
     EXCLUDE USING gist (user_id WITH =, tsrange(start_at, end_at, '[)') WITH &&)
 );
 
+-- Создаём индекс для выборок задач пользователя по времени начала.
 CREATE INDEX IF NOT EXISTS tasks_user_start_idx ON tasks (user_id, start_at);
 
+-- Добавляем таблицу меток. Названия уникальны среди меток одного владельца.
 CREATE TABLE IF NOT EXISTS tags (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -53,6 +58,7 @@ CREATE TABLE IF NOT EXISTS task_tags (
     FOREIGN KEY (user_id, tag_id) REFERENCES tags(user_id, id) ON DELETE CASCADE
 );
 
+-- Фиксируем связанные изменения схемы.
 COMMIT;
 
 -- Таблица пользовательских настроек создаётся из db/user_settings.sql при запуске приложения.

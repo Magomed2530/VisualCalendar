@@ -109,6 +109,7 @@ body {
     transform: rotate(45deg);
 }
 
+/* На узком экране сетка прокручивается по горизонтали внутри своей области. */
 .calendar-scroll {
     overflow-x: auto;
     border: 1px solid #cbd6e3;
@@ -125,6 +126,7 @@ body {
     grid-template-columns: 72px repeat(7, minmax(108px, 1fr));
 }
 
+/* Настройка высоты меняет одну переменную, которую используют и строки, и карточки. */
 .calendar-grid[data-density="COMPACT"] {
     --hour-height: 36px;
 }
@@ -227,6 +229,7 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+/* Полное описание сохраняет переносы строк, а длинные слова переносятся по ширине. */
 .calendar-task-notes {
     margin: 6px 0 12px;
     white-space: pre-wrap;
@@ -248,6 +251,7 @@ body {
     display: inline;
 }
 
+/* Кнопки в списке недели используют одинаковые размеры и разные цвета для редактирования и удаления. */
 .task-edit-link,
 .task-delete-form button {
     margin-inline-start: 8px;

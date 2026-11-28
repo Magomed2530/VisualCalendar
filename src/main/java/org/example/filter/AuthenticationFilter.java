@@ -20,6 +20,7 @@ public class AuthenticationFilter extends HttpFilter {
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
+        // Ищем существующую сессию. Если гость открыл календарь, новая сессия здесь не создаётся.
         HttpSession session = request.getSession(false);
 
         // если ГОСТЬ
@@ -30,6 +31,7 @@ public class AuthenticationFilter extends HttpFilter {
 
         // если вошедший пользователь, то передаем запрос следующему
         // обработчику, но фильтров больше нет, так что сразу сервлету пойдет
+        // Кладём ID в текущий запрос. Сервлеты используют это значение при обращении к задачам и настройкам.
         request.setAttribute(LoginServlet.USER_ID_ATTRIBUTE, userId);
         chain.doFilter(request, response);
     }
