@@ -8,9 +8,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VisualCalendar</title>
     <c:url var="calendarCss" value="/assets/css/calendar.css">
-        <c:param name="v" value="3" />
+        <c:param name="v" value="4" />
     </c:url>
     <link rel="stylesheet" href="<c:out value='${calendarCss}' />">
+    <c:url var="calendarJs" value="/assets/js/calendar.js" />
+    <script src="<c:out value='${calendarJs}' />" defer></script>
 </head>
 <body>
 <main class="calendar-page">
@@ -41,6 +43,7 @@
     </header>
 
     <c:if test="${not empty tasks}">
+        <c:url var="deleteTaskUrl" value="/calendar/tasks/delete" />
         <details class="calendar-task-list">
             <summary>Список задач на неделю</summary>
             <ul>
@@ -49,6 +52,10 @@
                         <strong><c:out value="${task.title}" /></strong>
                         · <c:out value="${fn:replace(task.startAt, 'T', ' ')}" />
                         — <c:out value="${fn:replace(task.endAt, 'T', ' ')}" />
+                        <form class="task-delete-form" method="post" action="<c:out value='${deleteTaskUrl}' />">
+                            <input type="hidden" name="taskId" value="${task.id}">
+                            <button type="submit" aria-label="Удалить задачу <c:out value='${task.title}' />">Удалить</button>
+                        </form>
                     </li>
                 </c:forEach>
             </ul>

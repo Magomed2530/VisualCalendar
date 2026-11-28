@@ -196,3 +196,23 @@ body {
     color: #38536e;
     font-variant-numeric: tabular-nums;
 }
+
+.task-delete-form {
+    display: inline;
+}
+
+.task-delete-form button {
+    margin-inline-start: 8px;
+    padding: 3px 8px;
+    border: 1px solid #dfb9bf;
+    border-radius: 6px;
+    background: #fff;
+    color: #962839;
+    font: inherit;
+    cursor: pointer;
+}
+
+.task-delete-form button:hover,
+.task-delete-form button:focus-visible {
+    background: #fceef0;
+}

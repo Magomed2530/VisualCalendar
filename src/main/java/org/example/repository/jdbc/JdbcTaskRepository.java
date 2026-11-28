@@ -9,6 +9,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +28,12 @@ public class JdbcTaskRepository implements TaskRepository {
             WHERE user_id = ? AND end_at > ? AND start_at < ?
             ORDER BY start_at, id
             """;
+
+    private static final String DELETE_TASK = """
+        DELETE FROM tasks
+        WHERE id = ? AND user_id = ?
+        RETURNING CAST(start_at AS DATE) AS task_day
+        """;
 
     private final DataSource dataSource;
 
@@ -71,6 +79,21 @@ public class JdbcTaskRepository implements TaskRepository {
                 }
             }
             return tasks;
+        }
+    }
+
+    @Override
+    public Optional<LocalDate> delete(long userId, long taskId) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(DELETE_TASK)) {
+            statement.setLong(1, taskId);
+            statement.setLong(2, userId);
+
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next()
+                        ? Optional.of(rows.getObject("task_day", LocalDate.class))
+                        : Optional.empty();
+            }
         }
     }
 

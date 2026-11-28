@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.List;
+import java.util.Optional;
 
 public class TaskService {
 
@@ -58,6 +59,21 @@ public class TaskService {
             }
             throw exception;
         }
+    }
+
+    public Optional<LocalDate> delete(long userId, String taskIdParameter) throws SQLException {
+        long taskId;
+        try {
+            taskId = Long.parseLong(taskIdParameter);
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Укажи корректный ID задачи.", exception);
+        }
+
+        if (taskId <= 0) {
+            throw new IllegalArgumentException("Укажи корректный ID задачи.");
+        }
+
+        return taskRepository.delete(userId, taskId);
     }
 
     public List<Task> findByWeek(long userId, LocalDate monday) throws SQLException {
