@@ -50,7 +50,8 @@ public class SettingsServlet extends HttpServlet {
 
         try {
             // Проверяем выбранные варианты в сервисе и сохраняем настройки пользователя.
-            settingsService.save(userId, request.getParameter("theme"), request.getParameter("density"));
+            settingsService.save(userId, request.getParameter("theme"),
+                    request.getParameter("density"), request.getParameter("backgroundColor"));
         } catch (IllegalArgumentException exception) {
             // Если получен неизвестный вариант, показываем сообщение на этой же странице.
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);

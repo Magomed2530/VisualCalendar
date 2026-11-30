@@ -18,10 +18,13 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.Properties;
+
 
 @WebListener
 public class ApplicationContextListener implements ServletContextListener {
@@ -37,22 +40,17 @@ public class ApplicationContextListener implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
-        /*
-        PGSimpleDataSource хранит настройки и умеет открывать соединения.
-        В этих строках я задаю, куда подключаться и под какой ролью.
-        Само соединение откроется чуть позже, при вызове getConnection().
-         */
+
+        // PGSimpleDataSource хранит настройки и умеет открывать соединения.
         PGSimpleDataSource dataSource = new PGSimpleDataSource();
-        // requiredEnv() получает значение переменной окружения.
-        // Например, для requiredEnv("DB_URL") будет "jdbc:postgresql://localhost:5432/visualcalendar"
-        // setURL сохраняет ее в dataSource
-        // Читаем адрес, имя пользователя и пароль базы из окружения процесса Tomcat.
-        dataSource.setURL(requiredEnv("DB_URL"));
-        dataSource.setUser(requiredEnv("DB_USER"));
-        dataSource.setPassword(requiredEnv("DB_PASSWORD"));
+
+        // Загружаем настройки и передаём их драйверу PostgreSQL.
+        Properties properties = loadAppProperties();
+        dataSource.setURL(requiredProperty(properties, "DB_URL"));
+        dataSource.setUser(requiredProperty(properties, "DB_USER"));
+        dataSource.setPassword(requiredProperty(properties, "DB_PASSWORD"));
         // setConnectTimeout() - задает драйверу тайм-аут в секундах при установлении сетевого соединения.
         dataSource.setConnectTimeout(5);
-
 
         /*
         Три JDBC-объекта, и у каждого своя роль:
@@ -85,7 +83,7 @@ public class ApplicationContextListener implements ServletContextListener {
         event.getServletContext().setAttribute(TASK_SERVICE_ATTRIBUTE, new TaskService(taskRepository));
         LOGGER.info("Репозиторий и сервис задач готовы");
 
-        // Таблица настроек создаётся только при первом запуске с базой, где её ещё нет.
+        // При необходимости создаём таблицу настроек или добавляем поле цвета фона.
         try (Connection connection = dataSource.getConnection()) {
             initializeSettingsTable(connection);
         } catch (SQLException | IOException exception) {
@@ -96,14 +94,15 @@ public class ApplicationContextListener implements ServletContextListener {
                 new UserSettingsService(new JdbcUserSettingsRepository(dataSource)));
     }
 
-    // Код 42P01 означает отсутствие таблицы. При других ошибках создание таблицы не запускается.
+    // Коды 42P01 и 42703 означают отсутствие таблицы и столбца соответственно.
     private static void initializeSettingsTable(Connection connection) throws SQLException, IOException {
         try (PreparedStatement check = connection.prepareStatement(
-                "SELECT theme, density FROM user_settings WHERE FALSE")) {
+                "SELECT theme, density, background_color FROM user_settings WHERE FALSE")) {
             check.executeQuery().close();
             return;
         } catch (SQLException exception) {
-            if (!"42P01".equals(exception.getSQLState())) {
+            String sqlState = exception.getSQLState();
+            if (!"42P01".equals(sqlState) && !"42703".equals(sqlState)) {
                 throw exception;
             }
         }
@@ -120,14 +119,31 @@ public class ApplicationContextListener implements ServletContextListener {
         }
     }
 
-    private static String requiredEnv(String name) {
-        // getenv() читает переменную из окружения процесса tomcat
-        String value = System.getenv(name);
+    private static Properties loadAppProperties() {
+        // Открываем app.properties из ресурсов приложения.
+        // getResourceAsStream() начинает путь из папки resources
+        try (InputStream input = ApplicationContextListener.class.getResourceAsStream("/app.properties")) {
+            if (input == null) {
+                throw new IllegalStateException(
+                        "Файл app.properties не найден в ресурсах приложения");
+            }
 
-        // Останавливаем настройку подключения, если обязательное значение отсутствует.
+            // Properties разбирает строки вида ключ=значение.
+            Properties properties = new Properties();
+            properties.load(new InputStreamReader(input, StandardCharsets.UTF_8));
+            return properties;
+        } catch (IOException exception) {
+            throw new IllegalStateException("Не удалось прочитать app.properties", exception);
+        }
+    }
+
+    private static String requiredProperty(Properties properties, String key) {
+        String value = properties.getProperty(key);
+
+        // Если ключ отсутствует или оставлен пустым, указываем его в ошибке.
         if (value == null || value.isEmpty()) {
             throw new IllegalStateException(
-                    "В конфигурации запуска отсутствует переменная " + name);
+                    "В app.properties не заполнено свойство " + key);
         }
 
         return value;

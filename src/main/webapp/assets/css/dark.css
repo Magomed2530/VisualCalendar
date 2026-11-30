@@ -5,7 +5,7 @@
     color-scheme: dark;
 }
 
-[data-theme="DARK"] body {
+[data-theme="DARK"] body:not(.calendar-background) {
     background: #121923;
     color: #e8eef8;
 }
@@ -14,7 +14,7 @@
     background: radial-gradient(ellipse at top left, #23354f, transparent 60%), #121923;
 }
 
-[data-theme="DARK"] :is(.auth-card, .calendar-scroll) {
+[data-theme="DARK"] .auth-card {
     background: #1b2736;
     border-color: #3c4d65;
 }
@@ -24,53 +24,32 @@
     border-color: #637b99;
 }
 
-[data-theme="DARK"] :is(
-    .auth-footer, .auth-card small, .calendar-heading time, .calendar-hour,
-    .calendar-task-time, .calendar-task-description, .calendar-task-notes
-) {
+[data-theme="DARK"] :is(.auth-footer, .auth-card small) {
     color: #b8c8dd;
 }
 
-[data-theme="DARK"] :is(.auth-footer a, .calendar-task-list summary) {
+[data-theme="DARK"] .auth-footer a {
     color: #a9cfff;
 }
 
-/* Приглушаем линии сетки и выделяем заголовки дней тёмной заливкой. */
-[data-theme="DARK"] .calendar-grid {
-    --grid-line: #34465d;
-}
+/* Ночной режим меняет цвета внутри сетки календаря. */
+[data-theme="DARK"] .calendar-scroll {
+    --grid-background: #000;
+    --grid-text: #eff5ff;
+    --grid-muted-text: #b8c8dd;
+    --grid-line: #394452;
 
-[data-theme="DARK"] .calendar-heading {
-    background: #253448;
-}
-
-[data-theme="DARK"] :is(.week-nav a, .task-edit-link) {
-    border-color: #546b88;
-    background: #24364e;
-    color: #c4ddff;
-}
-
-[data-theme="DARK"] :is(.week-nav a, .task-edit-link):is(:hover, :focus-visible) {
-    background: #30496a;
-}
-
-[data-theme="DARK"] .calendar-task {
-    background: #29405d;
-    color: #eff5ff;
-}
-
-[data-theme="DARK"] .calendar-task:is(:hover, :focus-visible) {
-    background: #365777;
+    color-scheme: dark;
 }
 
 /* Сохраняем заметный цвет кнопки удаления на тёмном фоне. */
-[data-theme="DARK"] .task-delete-form button {
+[data-theme="DARK"] .auth-card .task-delete-form button {
     border-color: #815760;
     background: #3a2932;
     color: #ffc5cc;
 }
 
-[data-theme="DARK"] .task-delete-form button:is(:hover, :focus-visible) {
+[data-theme="DARK"] .auth-card .task-delete-form button:is(:hover, :focus-visible) {
     background: #573745;
 }
 

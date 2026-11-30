@@ -17,15 +17,17 @@ import java.util.Optional;
 public class JdbcUserSettingsRepository implements UserSettingsRepository {
 
     private static final String FIND_SETTINGS = """
-            SELECT theme, density FROM user_settings WHERE user_id = ?
+            SELECT theme, density, background_color FROM user_settings WHERE user_id = ?
             """;
 
     // INSERT создаёт настройки при первом сохранении. ON CONFLICT обновляет их при следующих сохранениях.
     private static final String SAVE_SETTINGS = """
-            INSERT INTO user_settings (user_id, theme, density)
-            VALUES (?, ?, ?)
+            INSERT INTO user_settings (user_id, theme, density, background_color)
+            VALUES (?, ?, ?, ?)
             ON CONFLICT (user_id) DO UPDATE
-            SET theme = EXCLUDED.theme, density = EXCLUDED.density
+            SET theme = EXCLUDED.theme,
+                density = EXCLUDED.density,
+                background_color = EXCLUDED.background_color
             """;
 
     private final DataSource dataSource;
@@ -44,7 +46,8 @@ public class JdbcUserSettingsRepository implements UserSettingsRepository {
                 if (rows.next()) {
                     return Optional.of(new UserSettings(
                             Theme.valueOf(rows.getString("theme")),
-                            Density.valueOf(rows.getString("density"))
+                            Density.valueOf(rows.getString("density")),
+                            rows.getString("background_color")
                     ));
                 }
                 return Optional.empty();
@@ -60,6 +63,7 @@ public class JdbcUserSettingsRepository implements UserSettingsRepository {
             // Сохраняем имена вариантов из enum. В базе для этих столбцов заданы допустимые значения.
             statement.setString(2, settings.theme().name());
             statement.setString(3, settings.density().name());
+            statement.setString(4, settings.backgroundColor());
             statement.executeUpdate();
         }
     }

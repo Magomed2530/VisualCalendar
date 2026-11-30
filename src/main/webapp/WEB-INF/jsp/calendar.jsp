@@ -10,17 +10,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VisualCalendar</title>
     <c:url var="calendarCss" value="/assets/css/calendar.css">
-        <c:param name="v" value="7" />
+        <c:param name="v" value="11" />
     </c:url>
     <link rel="stylesheet" href="<c:out value='${calendarCss}' />">
     <c:url var="themeCss" value="/assets/css/dark.css">
-        <c:param name="v" value="2" />
+        <c:param name="v" value="5" />
     </c:url>
     <link rel="stylesheet" href="<c:out value='${themeCss}' />">
-    <c:url var="calendarJs" value="/assets/js/calendar.js" />
+    <c:url var="calendarJs" value="/assets/js/calendar.js">
+        <c:param name="v" value="3" />
+    </c:url>
     <script src="<c:out value='${calendarJs}' />" defer></script>
 </head>
-<body>
+<body class="calendar-background" style="--calendar-background: <c:out value='${userSettings.backgroundColor}' />;">
 <main class="calendar-page">
     <%-- Формируем ссылки навигации по датам, которые передал CalendarServlet. --%>
     <c:url var="previousWeekUrl" value="/calendar">

@@ -39,3 +39,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# скрыть пароль и не отравлять его в гит
+/src/main/resources/app.properties
