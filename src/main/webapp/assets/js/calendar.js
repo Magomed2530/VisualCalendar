@@ -1,16 +1,16 @@
-// Просит подтвердить удаление задачи в календаре и в форме редактирования. При отмене останавливает отправку формы.
+// Просит подтвердить удаление задачи в календаре и в форме редактирования. При отмене останавливает отправку формы
 
 document.querySelectorAll(".task-delete-form").forEach((form) => {
-    // Проверяем подтверждение перед отправкой, в том числе если кнопку нажали с клавиатуры.
+    // Проверяем подтверждение перед отправкой, в том числе если кнопку нажали с клавиатуры
     form.addEventListener("submit", (event) => {
         if (!window.confirm("Удалить эту задачу?")) {
-            // При отмене браузер оставляет задачу на странице и не отправляет POST.
+            // При отмене браузер оставляет задачу на странице и не отправляет POST
             event.preventDefault();
         }
     });
 });
 
-// Выбираем чёрный или белый текст по яркости заливки.
+// Выбираем чёрный или белый текст по яркости заливки
 function contrastingTextColor(color) {
     if (!/^#[0-9a-f]{6}$/i.test(color)) {
         return "#000";
@@ -30,7 +30,7 @@ document.querySelectorAll(".calendar-task").forEach((card) => {
     card.style.setProperty("--task-text-color", contrastingTextColor(color));
 });
 
-// Заголовок и список задач должны оставаться читаемыми на выбранном фоне.
+// Заголовок и список задач должны оставаться читаемыми на выбранном фоне
 const calendarBackground = document.querySelector(".calendar-background");
 if (calendarBackground) {
     const color = calendarBackground.style.getPropertyValue("--calendar-background").trim();

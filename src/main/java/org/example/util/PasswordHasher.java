@@ -1,4 +1,4 @@
-// Создаёт и проверяет хеши паролей с PBKDF2. В сохранённой строке находятся параметры вычисления, случайная соль и результат.
+// Создаёт и проверяет хеши паролей с PBKDF2. В сохранённой строке находятся параметры вычисления, случайная соль и результат
 
 package org.example.util;
 
@@ -42,7 +42,7 @@ public final class PasswordHasher {
        2) Если совпал результат, пароль подошёл.
      */
     public static boolean matches(String password, String storedHash) {
-        // Проверка возможна, только если переданы и пароль, и сохранённая строка хеша.
+        // Проверка возможна, только если переданы и пароль, и сохранённая строка хеша
         if (password == null || storedHash == null) {
             return false;
         }
@@ -67,7 +67,7 @@ public final class PasswordHasher {
             }
 
             String candidate = hashWithSalt(password, salt);
-            // Сравниваем байты сохранённого и заново вычисленного хеша.
+            // Сравниваем байты сохранённого и заново вычисленного хеша
             return MessageDigest.isEqual(
                     candidate.getBytes(StandardCharsets.UTF_8),
                     storedHash.getBytes(StandardCharsets.UTF_8));
@@ -94,7 +94,7 @@ public final class PasswordHasher {
 
              */
             Base64.Encoder encoder = Base64.getEncoder();
-            // Сохраняем результат, соль и параметры вместе, чтобы затем повторить вычисление для проверки.
+            // Сохраняем результат, соль и параметры вместе, чтобы затем повторить вычисление для проверки
             return "pbkdf2-sha256$" + ITERATIONS + "$"
                     + encoder.encodeToString(salt) + "$" + encoder.encodeToString(hash);
         } catch (GeneralSecurityException exception) {

@@ -1,4 +1,4 @@
-// Защищает календарь и вложенные маршруты. Проверяет сессию и передаёт ID вошедшего пользователя сервлету.
+// Защищает календарь и вложенные маршруты. Проверяет сессию и передаёт ID вошедшего пользователя сервлету
 
 package org.example.filter;
 
@@ -20,7 +20,7 @@ public class AuthenticationFilter extends HttpFilter {
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        // Ищем существующую сессию. Если гость открыл календарь, новая сессия здесь не создаётся.
+        // Ищем существующую сессию. Если гость открыл календарь, новая сессия здесь не создаётся
         HttpSession session = request.getSession(false);
 
         // если ГОСТЬ

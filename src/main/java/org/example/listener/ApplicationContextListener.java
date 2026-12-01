@@ -1,4 +1,4 @@
-// При запуске приложения настраивает подключение к PostgreSQL. Подготавливает таблицу настроек и сохраняет сервисы и репозитории в ServletContext.
+// При запуске приложения настраивает подключение к PostgreSQL. Подготавливает таблицу настроек и сохраняет сервисы и репозитории в ServletContext
 
 package org.example.listener;
 
@@ -44,7 +44,7 @@ public class ApplicationContextListener implements ServletContextListener {
         // PGSimpleDataSource хранит настройки и умеет открывать соединения.
         PGSimpleDataSource dataSource = new PGSimpleDataSource();
 
-        // Загружаем настройки и передаём их драйверу PostgreSQL.
+        // Загружаем настройки и передаём их драйверу PostgreSQL
         Properties properties = loadAppProperties();
         dataSource.setURL(requiredProperty(properties, "DB_URL"));
         dataSource.setUser(requiredProperty(properties, "DB_USER"));
@@ -67,34 +67,34 @@ public class ApplicationContextListener implements ServletContextListener {
                     "Не удалось подключиться к PostgreSQL или прочитать таблицу users",
                     exception);
         }
-        // после успешной проверки слушатель сохраняет в ServletContext два объекта:
-        // 1) настроенный PGSimpleDataSource
-        // 2) JdbcUserRepository, который получил этот dataSource через конструктор
+        // после успешной проверки слушатель сохраняет в ServletContext объекты:
 
+        // 1) настроенный PGSimpleDataSource
         event.getServletContext().setAttribute(DATA_SOURCE_ATTRIBUTE, dataSource);
         LOGGER.info("Подключение к PostgreSQL проверено, таблица users доступна");
 
+        // 2) JdbcUserRepository, который получил этот dataSource через конструктор
         event.getServletContext().setAttribute(USER_REPOSITORY_ATTRIBUTE, new JdbcUserRepository(dataSource));
         LOGGER.info("Подключение к PostgreSQL проверено, репозиторий пользователей готов");
 
-        // Создаём репозиторий задач и передаём его сервису. Оба доступны через ServletContext.
+        // 3) Создаём репозиторий задач и передаём его сервису. Оба доступны через ServletContext.
         TaskRepository taskRepository = new JdbcTaskRepository(dataSource);
         event.getServletContext().setAttribute(TASK_REPOSITORY_ATTRIBUTE, taskRepository);
         event.getServletContext().setAttribute(TASK_SERVICE_ATTRIBUTE, new TaskService(taskRepository));
         LOGGER.info("Репозиторий и сервис задач готовы");
 
-        // При необходимости создаём таблицу настроек или добавляем поле цвета фона.
+        // При необходимости создаём таблицу настроек или добавляем поле цвета фона
         try (Connection connection = dataSource.getConnection()) {
             initializeSettingsTable(connection);
         } catch (SQLException | IOException exception) {
             LOGGER.warn("Не удалось подготовить таблицу user_settings. Проверь права базы или выполни db/user_settings.sql", exception);
         }
-        // Регистрируем сервис, который будут использовать страница настроек и фильтр оформления.
+        // Регистрируем сервис, который будут использовать страница настроек и фильтр оформления
         event.getServletContext().setAttribute(SETTINGS_SERVICE_ATTRIBUTE,
                 new UserSettingsService(new JdbcUserSettingsRepository(dataSource)));
     }
 
-    // Коды 42P01 и 42703 означают отсутствие таблицы и столбца соответственно.
+    // Коды 42P01 и 42703 означают отсутствие таблицы и столбца соответственно
     private static void initializeSettingsTable(Connection connection) throws SQLException, IOException {
         try (PreparedStatement check = connection.prepareStatement(
                 "SELECT theme, density, background_color FROM user_settings WHERE FALSE")) {
@@ -107,7 +107,7 @@ public class ApplicationContextListener implements ServletContextListener {
             }
         }
 
-        // Читаем SQL из ресурсов приложения и выполняем его в уже открытом соединении.
+        // Читаем SQL из ресурсов приложения и выполняем его в уже открытом соединении
         try (InputStream script = ApplicationContextListener.class.getResourceAsStream("/db/user_settings.sql")) {
             if (script == null) {
                 throw new IOException("Файл схемы настроек не найден");
@@ -120,7 +120,7 @@ public class ApplicationContextListener implements ServletContextListener {
     }
 
     private static Properties loadAppProperties() {
-        // Открываем app.properties из ресурсов приложения.
+        // Открываем app.properties из ресурсов приложения
         // getResourceAsStream() начинает путь из папки resources
         try (InputStream input = ApplicationContextListener.class.getResourceAsStream("/app.properties")) {
             if (input == null) {
@@ -128,7 +128,7 @@ public class ApplicationContextListener implements ServletContextListener {
                         "Файл app.properties не найден в ресурсах приложения");
             }
 
-            // Properties разбирает строки вида ключ=значение.
+            // Properties разбирает строки вида ключ=значение
             Properties properties = new Properties();
             properties.load(new InputStreamReader(input, StandardCharsets.UTF_8));
             return properties;
@@ -140,7 +140,7 @@ public class ApplicationContextListener implements ServletContextListener {
     private static String requiredProperty(Properties properties, String key) {
         String value = properties.getProperty(key);
 
-        // Если ключ отсутствует или оставлен пустым, указываем его в ошибке.
+        // Если ключ отсутствует или оставлен пустым, указываем его в ошибке
         if (value == null || value.isEmpty()) {
             throw new IllegalStateException(
                     "В app.properties не заполнено свойство " + key);

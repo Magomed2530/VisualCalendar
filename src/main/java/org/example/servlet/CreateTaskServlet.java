@@ -1,4 +1,4 @@
-// Обрабатывает создание задачи. GET открывает форму, POST передаёт поля сервису и при успехе открывает неделю новой задачи.
+// Обрабатывает создание задачи. GET открывает форму, POST передаёт поля сервису и при успехе открывает неделю новой задачи
 
 package org.example.servlet;
 
@@ -37,7 +37,7 @@ public class CreateTaskServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // Для новой задачи подставляем начальный цвет и открываем общую JSP-форму.
+        // Для новой задачи подставляем начальный цвет и открываем общую JSP-форму
         request.setAttribute("color", "#174a81");
         long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
         TaskForm.show(taskService, request, response, userId, List.of(), null);
@@ -46,11 +46,11 @@ public class CreateTaskServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // Указываем UTF-8 перед чтением русскоязычных полей формы.
+        // Указываем UTF-8 перед чтением русскоязычных полей формы
         request.setCharacterEncoding(StandardCharsets.UTF_8.name());
         long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
 
-        // Собираем поля задачи из POST-запроса. ID владельца берётся из атрибута, который поставил фильтр.
+        // Собираем поля задачи из POST-запроса. ID владельца берётся из атрибута, который поставил фильтр
         String title = request.getParameter("title");
         String description = request.getParameter("description");
         String start = request.getParameter("start");
@@ -60,10 +60,10 @@ public class CreateTaskServlet extends HttpServlet {
         String newTag = request.getParameter("newTag");
 
         try {
-            // Передаём значения сервису. Он проверяет интервал и сохраняет задачу через репозиторий.
+            // Передаём значения сервису. Он проверяет интервал и сохраняет задачу через репозиторий
             Task task = taskService.create(userId, title, description, start, end, color, tagNames, newTag);
             LOGGER.info("Создана задача с ID {}", task.id());
-            // Ответ 303 переводит браузер с отправки формы на GET календаря. Обновление страницы повторит GET.
+            // Ответ 303 переводит браузер с отправки формы на GET календаря. Обновление страницы повторит GET
             response.setStatus(HttpServletResponse.SC_SEE_OTHER);
             response.setHeader("Location", request.getContextPath()
                     + "/calendar?week=" + task.startAt().toLocalDate());
@@ -81,7 +81,7 @@ public class CreateTaskServlet extends HttpServlet {
             return;
         }
 
-        // После ошибки возвращаем в форму введённый текст, время и цвет.
+        // После ошибки возвращаем в форму введённый текст, время и цвет
         request.setAttribute("title", title);
         request.setAttribute("description", description);
         request.setAttribute("start", start);

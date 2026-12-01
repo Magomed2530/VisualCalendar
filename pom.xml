@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Конфигурация Maven для VisualCalendar. Здесь указаны версия Java и библиотеки сервлетов, JSP, PostgreSQL и логирования. -->
+<!-- Конфигурация Maven для VisualCalendar. Здесь указаны версия Java и библиотеки сервлетов, JSP, PostgreSQL и логирования -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -9,14 +9,14 @@
     <artifactId>VisualCalendar</artifactId>
     <version>1.0-SNAPSHOT</version>
 
-    <!-- Задаём параметры, которые Maven использует при компиляции проекта. -->
+    <!-- Задаём параметры, которые Maven использует при компиляции проекта -->
     <properties>
         <maven.compiler.source>27</maven.compiler.source>
         <maven.compiler.target>27</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-    <!-- Подключаем библиотеки, которые нужны для запуска и работы приложения. -->
+    <!-- Подключаем библиотеки, которые нужны для запуска и работы приложения -->
     <dependencies>
         <!-- Jakarta Servlet API (для Tomcat 10+) -->
         <dependency>

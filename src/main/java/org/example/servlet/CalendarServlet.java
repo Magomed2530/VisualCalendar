@@ -1,4 +1,4 @@
-// Обрабатывает GET /calendar. Загружает задачи владельца на выбранную неделю и передаёт даты, список задач и карточки в calendar.jsp.
+// Обрабатывает GET /calendar. Загружает задачи владельца на выбранную неделю и передаёт даты, список задач и карточки в calendar.jsp
 
 package org.example.servlet;
 
@@ -41,7 +41,7 @@ public class CalendarServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // Читаем дату из ссылки навигации. Без неё показываем текущую неделю.
+        // Читаем дату из ссылки навигации. Без неё показываем текущую неделю
         String weekParameter = request.getParameter("week");
 
         try {
@@ -53,19 +53,19 @@ public class CalendarServlet extends HttpServlet {
                 throw new DateTimeException("Дата вне диапазона");
             }
 
-            // Находим понедельник и готовим даты для всех семи колонок календаря.
+            // Находим понедельник и готовим даты для всех семи колонок календаря
             List<LocalDate> weekDays = calendarService.getWeekDays(selectedDate);
             LocalDate monday = weekDays.getFirst();
 
-            // Берём ID из проверенной сессии и загружаем задачи этого пользователя за неделю.
+            // Берём ID из проверенной сессии и загружаем задачи этого пользователя за неделю
             long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
             List<Task> tasks = taskService.findByWeek(userId, monday);
-            // JSP получает задачи для списка и карточки, сгруппированные по дням, для сетки.
+            // JSP получает задачи для списка и карточки, сгруппированные по дням, для сетки
             request.setAttribute("tasks", tasks);
             request.setAttribute("taskCardsByDay", calendarService.getTaskCardsByDay(tasks));
 
             request.setAttribute("weekDays", weekDays);
-            // Готовим даты для перехода назад и вперёд на одну неделю.
+            // Готовим даты для перехода назад и вперёд на одну неделю
             request.setAttribute("previousWeek", monday.minusWeeks(1));
             request.setAttribute("nextWeek", monday.plusWeeks(1));
 
@@ -82,7 +82,7 @@ public class CalendarServlet extends HttpServlet {
             return;
         }
 
-        // Передаём запрос шаблону после того, как все данные календаря собраны.
+        // Передаём запрос шаблону после того, как все данные календаря собраны
         request.setAttribute("pageTitle", "Календарь");
         request.getRequestDispatcher("/WEB-INF/jsp/calendar.jsp").forward(request, response);
     }

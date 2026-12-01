@@ -1,4 +1,4 @@
-// Обрабатывает редактирование задачи. GET заполняет форму из базы, а POST сохраняет изменения и открывает неделю с обновлённой задачей.
+// Обрабатывает редактирование задачи. GET заполняет форму из базы, а POST сохраняет изменения и открывает неделю с обновлённой задачей
 
 package org.example.servlet;
 
@@ -41,16 +41,16 @@ public class EditTaskServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
-        // При открытии формы ищем сохранённую задачу с учётом владельца.
+        // При открытии формы ищем сохранённую задачу с учётом владельца
         Task task = findTask(request, response, userId);
         if (task == null) {
             return;
         }
 
-        // Подставляем текущие данные задачи в поля общей формы.
+        // Подставляем текущие данные задачи в поля общей формы
         request.setAttribute("title", task.title());
         request.setAttribute("description", task.description());
-        // Поля даты и времени в форме показывают значения с точностью до минуты.
+        // Поля даты и времени в форме показывают значения с точностью до минуты
         request.setAttribute("start", task.startAt().truncatedTo(ChronoUnit.MINUTES).toString());
         request.setAttribute("end", task.endAt().truncatedTo(ChronoUnit.MINUTES).toString());
         request.setAttribute("color", task.color().toLowerCase(Locale.ROOT));
@@ -62,7 +62,7 @@ public class EditTaskServlet extends HttpServlet {
             throws ServletException, IOException {
         request.setCharacterEncoding(StandardCharsets.UTF_8.name());
         long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
-        // Перед записью повторно ищем задачу пользователя, чтобы обработать её удаление после открытия формы.
+        // Перед записью повторно ищем задачу пользователя, чтобы обработать её удаление после открытия формы
         Task existingTask = findTask(request, response, userId);
         if (existingTask == null) {
             return;
@@ -77,7 +77,7 @@ public class EditTaskServlet extends HttpServlet {
         String newTag = request.getParameter("newTag");
 
         try {
-            // Проверяем новые значения и сохраняем их на месте прежней записи.
+            // Проверяем новые значения и сохраняем их на месте прежней записи
             Optional<Task> updated = taskService.update(userId, existingTask, title, description,
                     start, end, color, tagNames, newTag);
             if (updated.isEmpty()) {
@@ -87,7 +87,7 @@ public class EditTaskServlet extends HttpServlet {
 
             Task task = updated.get();
             LOGGER.info("Изменена задача с ID {}", task.id());
-            // При переносе открываем неделю по новой дате начала.
+            // При переносе открываем неделю по новой дате начала
             response.setStatus(HttpServletResponse.SC_SEE_OTHER);
             response.setHeader("Location", request.getContextPath()
                     + "/calendar?week=" + task.startAt().toLocalDate());
@@ -104,7 +104,7 @@ public class EditTaskServlet extends HttpServlet {
             return;
         }
 
-        // После ошибки сохраняем введённые значения в форме, чтобы пользователь мог их исправить.
+        // После ошибки сохраняем введённые значения в форме, чтобы пользователь мог их исправить
         request.setAttribute("title", title);
         request.setAttribute("description", description);
         request.setAttribute("start", start);
@@ -134,7 +134,7 @@ public class EditTaskServlet extends HttpServlet {
     private void forwardToForm(HttpServletRequest request, HttpServletResponse response, Task task,
                                List<String> tagNames, String newTag)
             throws ServletException, IOException {
-        // ID переключает JSP в режим редактирования, а дата используется в ссылке возврата.
+        // ID переключает JSP в режим редактирования, а дата используется в ссылке возврата
         request.setAttribute("taskId", task.id());
         request.setAttribute("calendarWeek", task.startAt().toLocalDate());
         TaskForm.show(taskService, request, response, task.userId(), tagNames, newTag);

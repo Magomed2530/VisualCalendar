@@ -1,4 +1,4 @@
-// Выполняет SQL для задач через JDBC. Собирает объекты Task из строк результата и учитывает владельца при каждом запросе к задаче.
+// Выполняет SQL для задач через JDBC. Собирает объекты Task из строк результата и учитывает владельца при каждом запросе к задаче
 
 package org.example.repository.jdbc;
 
@@ -27,7 +27,7 @@ public class JdbcTaskRepository implements TaskRepository {
             RETURNING id
             """;
 
-    // Каждый запрос возвращает теги вместе с задачей, даже если её список тегов пуст.
+    // Каждый запрос возвращает теги вместе с задачей, даже если её список тегов пуст
     private static final String SELECT_TASK = """
             SELECT task.id, task.user_id, task.title, task.description, task.start_at, task.end_at, task.color,
                    ARRAY(
@@ -40,7 +40,7 @@ public class JdbcTaskRepository implements TaskRepository {
             FROM tasks task
             """;
 
-    // Условия проверяют пересечение задачи с периодом. Задачи, которые только касаются его границы, не попадут в список.
+    // Условия проверяют пересечение задачи с периодом. Задачи, которые только касаются его границы, не попадут в список
     private static final String FIND_BY_PERIOD = SELECT_TASK + """
             WHERE task.user_id = ? AND task.end_at > ? AND task.start_at < ?
             ORDER BY task.start_at, task.id
@@ -50,14 +50,14 @@ public class JdbcTaskRepository implements TaskRepository {
             WHERE task.id = ? AND task.user_id = ?
             """;
 
-    // ID владельца входит в условие обновления. Счётчик показывает, изменилась ли строка.
+    // ID владельца входит в условие обновления. Счётчик показывает, изменилась ли строка
     private static final String UPDATE_TASK = """
             UPDATE tasks
             SET title = ?, description = ?, start_at = ?, end_at = ?, color = ?
             WHERE id = ? AND user_id = ?
             """;
 
-    // Дата начала удалённой задачи нужна для перехода обратно к её неделе.
+    // Дата начала удалённой задачи нужна для перехода обратно к её неделе
     private static final String DELETE_TASK = """
         DELETE FROM tasks
         WHERE id = ? AND user_id = ?
@@ -96,14 +96,14 @@ public class JdbcTaskRepository implements TaskRepository {
             long taskId;
             try (PreparedStatement statement = connection.prepareStatement(CREATE_TASK)) {
                 statement.setLong(1, userId);
-                // Связываем оставшиеся параметры INSERT с полями задачи в порядке, указанном в запросе.
+                // Связываем оставшиеся параметры INSERT с полями задачи в порядке, указанном в запросе
                 statement.setString(2, title);
                 statement.setString(3, description);
                 statement.setObject(4, startAt);
                 statement.setObject(5, endAt);
                 statement.setString(6, color);
 
-                // RETURNING отдаёт ID, нужный для привязки тегов.
+                // RETURNING отдаёт ID, нужный для привязки тегов
                 try (ResultSet rows = statement.executeQuery()) {
                     if (!rows.next()) {
                         throw new SQLException("PostgreSQL не вернул ID созданной задачи");
@@ -125,7 +125,7 @@ public class JdbcTaskRepository implements TaskRepository {
             statement.setObject(2, startInclusive);
             statement.setObject(3, endExclusive);
 
-            // Перебираем все строки результата поиска и превращаем каждую в объект Task.
+            // Перебираем все строки результата поиска и превращаем каждую в объект Task
             List<Task> tasks = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
@@ -136,7 +136,7 @@ public class JdbcTaskRepository implements TaskRepository {
         }
     }
 
-    // Ищем конкретную задачу по паре из её ID и ID владельца.
+    // Ищем конкретную задачу по паре из её ID и ID владельца
     @Override
     public Optional<Task> findById(long userId, long taskId) throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
@@ -155,7 +155,7 @@ public class JdbcTaskRepository implements TaskRepository {
                 statement.setObject(3, startAt);
                 statement.setObject(4, endAt);
                 statement.setString(5, color);
-                // После новых значений передаём ID задачи и владельца для условия WHERE.
+                // После новых значений передаём ID задачи и владельца для условия WHERE
                 statement.setLong(6, taskId);
                 statement.setLong(7, userId);
                 if (statement.executeUpdate() == 0) {
@@ -190,7 +190,7 @@ public class JdbcTaskRepository implements TaskRepository {
             statement.setLong(2, userId);
 
             try (ResultSet rows = statement.executeQuery()) {
-                // Если DELETE вернул строку, берём из неё дату начала. Иначе нужная задача не найдена.
+                // Если DELETE вернул строку, берём из неё дату начала. Иначе нужная задача не найдена
                 return rows.next()
                         ? Optional.of(rows.getObject("task_day", LocalDate.class))
                         : Optional.empty();
@@ -212,7 +212,7 @@ public class JdbcTaskRepository implements TaskRepository {
                                      List<String> tagNames, String newTag) throws SQLException {
         Set<String> names = new LinkedHashSet<>(tagNames);
         if (!newTag.isEmpty()) {
-            // Создаём пользовательский тег или используем уже сохранённый с тем же названием.
+            // Создаём пользовательский тег или используем уже сохранённый с тем же названием
             try (PreparedStatement statement = connection.prepareStatement(CREATE_TAG)) {
                 statement.setLong(1, userId);
                 statement.setString(2, newTag);
@@ -221,7 +221,7 @@ public class JdbcTaskRepository implements TaskRepository {
             names.add(newTag);
         }
 
-        // Пустой выбор снимает связи с задачей. Сами теги остаются доступны в других задачах.
+        // Пустой выбор снимает связи с задачей. Сами теги остаются доступны в других задачах
         try (PreparedStatement statement = connection.prepareStatement(UNLINK_TAGS)) {
             statement.setLong(1, userId);
             statement.setLong(2, taskId);
@@ -253,7 +253,7 @@ public class JdbcTaskRepository implements TaskRepository {
                 connection.commit();
                 return result;
             } catch (SQLException | RuntimeException exception) {
-                // Откатываем и поля задачи, и связи, если какой-либо шаг не удалось завершить.
+                // Откатываем и поля задачи, и связи, если какой-либо шаг не удалось завершить
                 try {
                     connection.rollback();
                 } catch (SQLException rollbackException) {
@@ -269,7 +269,7 @@ public class JdbcTaskRepository implements TaskRepository {
         T execute(Connection connection) throws SQLException;
     }
 
-    // Общий способ собрать Task из именованных столбцов, возвращённых разными запросами.
+    // Общий способ собрать Task из именованных столбцов, возвращённых разными запросами
     private static Task readTask(ResultSet row) throws SQLException {
         Array names = row.getArray("tag_names");
         try {

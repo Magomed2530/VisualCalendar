@@ -1,4 +1,4 @@
-// Проверяет варианты темы, высоты строк и цвета фона. Возвращает значения по умолчанию, пока пользователь не сохранил свой выбор.
+// Проверяет варианты темы, высоты строк и цвета фона. Возвращает значения по умолчанию, пока пользователь не сохранил свой выбор
 
 package org.example.service;
 
@@ -18,17 +18,17 @@ public class UserSettingsService {
     }
 
     public UserSettings get(long userId) throws SQLException {
-        // Читаем личные настройки. При отсутствии строки возвращаем стандартный вариант.
+        // Читаем личные настройки. При отсутствии строки возвращаем стандартный вариант
         return repository.findByUserId(userId).orElse(UserSettings.DEFAULTS);
     }
 
     public void save(long userId, String theme, String density, String backgroundColor) throws SQLException {
-        // В фон можно передать только HTML-цвет из шести шестнадцатеричных цифр.
+        // В фон можно передать только HTML-цвет из шести шестнадцатеричных цифр
         if (backgroundColor == null || !backgroundColor.matches("#[0-9A-Fa-f]{6}")) {
             throw new IllegalArgumentException("Выбери корректный цвет фона.");
         }
 
-        // Проверяем, что присланные строки совпадают с разрешёнными вариантами темы и высоты.
+        // Проверяем, что присланные строки совпадают с разрешёнными вариантами темы и высоты
         UserSettings settings;
         try {
             settings = new UserSettings(Theme.valueOf(theme == null ? "" : theme),
@@ -37,7 +37,7 @@ public class UserSettingsService {
             throw new IllegalArgumentException("Выбери тему и высоту строк из списка.", exception);
         }
 
-        // Передаём проверенные значения репозиторию для сохранения по ID аккаунта.
+        // Передаём проверенные значения репозиторию для сохранения по ID аккаунта
         repository.save(userId, settings);
     }
 }

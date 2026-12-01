@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Дескриптор веб-приложения VisualCalendar для Tomcat. Маршруты и фильтры приложения описаны аннотациями в Java. -->
+<!-- Дескриптор веб-приложения VisualCalendar для Tomcat. Маршруты и фильтры приложения описаны аннотациями в Java -->
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
@@ -7,5 +7,5 @@
          version="6.0">
 
 
-    <!-- Регистрация сервлетов и фильтров выполняется через аннотации, поэтому отдельных маршрутов здесь нет. -->
+    <!-- Регистрация сервлетов и фильтров выполняется через аннотации, поэтому отдельных маршрутов здесь нет -->
 </web-app>

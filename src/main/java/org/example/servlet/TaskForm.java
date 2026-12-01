@@ -1,4 +1,4 @@
-// Подготавливает список тегов для общей формы создания и редактирования задачи.
+// Подготавливает список тегов для общей формы создания и редактирования задачи
 
 package org.example.servlet;
 
@@ -39,7 +39,7 @@ final class TaskForm {
             return;
         }
 
-        // Помечаем сохранённые или только что отмеченные теги для общей JSP.
+        // Помечаем сохранённые или только что отмеченные теги для общей JSP
         Map<String, Boolean> selectedTags = new HashMap<>();
         tagNames.forEach(name -> selectedTags.put(name, true));
         request.setAttribute("selectedTags", selectedTags);
