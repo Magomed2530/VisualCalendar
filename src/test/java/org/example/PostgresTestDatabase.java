@@ -4,6 +4,7 @@ import org.postgresql.ds.PGSimpleDataSource;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -14,26 +15,34 @@ final class PostgresTestDatabase implements AutoCloseable {
     private final PGSimpleDataSource base = new PGSimpleDataSource();
     private final PGSimpleDataSource isolated = new PGSimpleDataSource();
     private final String schema = "vc_test_" + UUID.randomUUID().toString().replace("-", "");
+    private final LocalTestPostgres postgres;
+    private boolean schemaCreated;
 
-    PostgresTestDatabase() throws SQLException, IOException {
-        String url = requiredEnv("VC_TEST_DB_URL");
-        String user = requiredEnv("VC_TEST_DB_USER");
-        String password = requiredEnv("VC_TEST_DB_PASSWORD");
-        configure(base, url, user, password);
-        configure(isolated, url, user, password);
-        isolated.setCurrentSchema(schema + ",public");
-
-        try (Connection connection = base.getConnection(); Statement statement = connection.createStatement()) {
-            statement.execute("CREATE SCHEMA " + schema);
-        }
+    PostgresTestDatabase(Path temporaryDirectory) throws SQLException, IOException {
+        String externalUrl = System.getenv("VC_TEST_DB_URL");
+        postgres = externalUrl == null || externalUrl.isBlank()
+                ? LocalTestPostgres.start(temporaryDirectory)
+                : null;
 
         try {
+            String url = postgres == null ? externalUrl : postgres.jdbcUrl();
+            String user = postgres == null ? requiredEnv("VC_TEST_DB_USER") : postgres.user();
+            String password = postgres == null ? requiredEnv("VC_TEST_DB_PASSWORD") : postgres.password();
+            configure(base, url, user, password);
+            configure(isolated, url, user, password);
+            isolated.setCurrentSchema(schema + ",public");
+
+            try (Connection connection = base.getConnection(); Statement statement = connection.createStatement()) {
+                statement.execute("CREATE SCHEMA " + schema);
+                schemaCreated = true;
+            }
+
             executeScript("/db/schema.sql");
             executeScript("/db/user_settings.sql");
-        } catch (SQLException | IOException exception) {
+        } catch (SQLException | IOException | RuntimeException exception) {
             try {
                 close();
-            } catch (SQLException cleanupException) {
+            } catch (SQLException | IOException cleanupException) {
                 exception.addSuppressed(cleanupException);
             }
             throw exception;
@@ -53,10 +62,15 @@ final class PostgresTestDatabase implements AutoCloseable {
     }
 
     @Override
-    public void close() throws SQLException {
-        // Удаляем только схему, созданную для этого запуска
-        try (Connection connection = base.getConnection(); Statement statement = connection.createStatement()) {
-            statement.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+    public void close() throws SQLException, IOException {
+        // Удаляем только свою схему и закрываем временный экземпляр PostgreSQL, если запустили его сами
+        try (LocalTestPostgres ignored = postgres) {
+            if (schemaCreated) {
+                try (Connection connection = base.getConnection(); Statement statement = connection.createStatement()) {
+                    statement.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+                    schemaCreated = false;
+                }
+            }
         }
     }
 

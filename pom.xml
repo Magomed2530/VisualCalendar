@@ -11,8 +11,7 @@
 
     <!-- Задаём параметры, которые Maven использует при компиляции проекта -->
     <properties>
-        <maven.compiler.source>27</maven.compiler.source>
-        <maven.compiler.target>27</maven.compiler.target>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.13.4</junit.version>
         <surefire.version>3.5.4</surefire.version>
@@ -21,11 +20,11 @@
 
     <!-- Подключаем библиотеки, которые нужны для запуска и работы приложения -->
     <dependencies>
-        <!-- Jakarta Servlet API (для Tomcat 10+) -->
+        <!-- Jakarta Servlet API (для Tomcat 11) -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <version>6.0.0</version>
+            <version>6.1.0</version>
             <scope>provided</scope>
         </dependency>
 
@@ -82,12 +81,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire.version}</version>
-                <configuration>
-                    <!-- Для тестового Tomcat используем Servlet API из его собственного JAR -->
-                    <classpathDependencyExcludes>
-                        <classpathDependencyExclude>jakarta.servlet:jakarta.servlet-api</classpathDependencyExclude>
-                    </classpathDependencyExcludes>
-                </configuration>
             </plugin>
         </plugins>
     </build>

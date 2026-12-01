@@ -60,7 +60,7 @@ class VisualCalendarIT {
 
     @BeforeAll
     static void start() throws Exception {
-        database = new PostgresTestDatabase();
+        database = new PostgresTestDatabase(temp.resolve("postgres"));
         users = new JdbcUserRepository(database.dataSource());
         tasks = new JdbcTaskRepository(database.dataSource());
         settings = new JdbcUserSettingsRepository(database.dataSource());
