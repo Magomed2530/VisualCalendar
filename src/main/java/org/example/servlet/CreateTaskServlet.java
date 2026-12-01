@@ -16,12 +16,12 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.util.List;
 
 @WebServlet("/calendar/tasks/new")
 public class CreateTaskServlet extends HttpServlet {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CreateTaskServlet.class);
-    private static final String FORM_JSP = "/WEB-INF/jsp/tasks/form.jsp";
 
     private TaskService taskService;
 
@@ -39,7 +39,8 @@ public class CreateTaskServlet extends HttpServlet {
             throws ServletException, IOException {
         // Для новой задачи подставляем начальный цвет и открываем общую JSP-форму.
         request.setAttribute("color", "#174a81");
-        request.getRequestDispatcher(FORM_JSP).forward(request, response);
+        long userId = (Long) request.getAttribute(LoginServlet.USER_ID_ATTRIBUTE);
+        TaskForm.show(taskService, request, response, userId, List.of(), null);
     }
 
     @Override
@@ -55,10 +56,12 @@ public class CreateTaskServlet extends HttpServlet {
         String start = request.getParameter("start");
         String end = request.getParameter("end");
         String color = request.getParameter("color");
+        List<String> tagNames = TaskForm.selectedTagNames(request);
+        String newTag = request.getParameter("newTag");
 
         try {
             // Передаём значения сервису. Он проверяет интервал и сохраняет задачу через репозиторий.
-            Task task = taskService.create(userId, title, description, start, end, color);
+            Task task = taskService.create(userId, title, description, start, end, color, tagNames, newTag);
             LOGGER.info("Создана задача с ID {}", task.id());
             // Ответ 303 переводит браузер с отправки формы на GET календаря. Обновление страницы повторит GET.
             response.setStatus(HttpServletResponse.SC_SEE_OTHER);
@@ -84,6 +87,6 @@ public class CreateTaskServlet extends HttpServlet {
         request.setAttribute("start", start);
         request.setAttribute("end", end);
         request.setAttribute("color", color);
-        request.getRequestDispatcher(FORM_JSP).forward(request, response);
+        TaskForm.show(taskService, request, response, userId, tagNames, newTag);
     }
 }

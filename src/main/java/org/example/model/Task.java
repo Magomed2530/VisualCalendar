@@ -1,8 +1,9 @@
-// Данные одной задачи из таблицы tasks. Хранит владельца, название, описание, время начала и окончания, а также цвет карточки.
+// Данные одной задачи из таблицы tasks. Хранит владельца, название, описание, время начала и окончания, цвет карточки и теги.
 
 package org.example.model;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record Task(
         long id,
@@ -13,6 +14,10 @@ public record Task(
         // Начало и окончание хранят местные дату и время без часового пояса.
         LocalDateTime startAt,
         LocalDateTime endAt,
-        String color
+        String color,
+        List<String> tagNames
 ) {
+    public Task {
+        tagNames = List.copyOf(tagNames);
+    }
 }

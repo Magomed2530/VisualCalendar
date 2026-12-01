@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${formTitle}" /> — VisualCalendar</title>
     <c:url var="authCss" value="/assets/css/auth.css">
-        <c:param name="v" value="3" />
+        <c:param name="v" value="4" />
     </c:url>
     <link rel="stylesheet" href="<c:out value='${authCss}' />">
     <c:url var="themeCss" value="/assets/css/dark.css" />
@@ -63,6 +63,25 @@
             <label for="color">Цвет</label>
             <input id="color" name="color" type="color" value="<c:out value='${color}' />" required>
         </p>
+        <fieldset class="task-tags">
+            <legend>Теги задачи (необязательно)</legend>
+            <c:if test="${not empty availableTags}">
+                <div class="task-tag-options">
+                    <c:forEach var="tagName" items="${availableTags}">
+                        <label class="task-tag-option">
+                            <input type="checkbox" name="tagNames"
+                                   value="<c:out value='${tagName}' />"${selectedTags[tagName] ? ' checked' : ''}>
+                            <span><c:out value="${tagName}" /></span>
+                        </label>
+                    </c:forEach>
+                </div>
+            </c:if>
+            <p>
+                <label for="new-tag">Новый тег</label>
+                <input id="new-tag" name="newTag" type="text"
+                       value="<c:out value='${newTag}' />" placeholder="Например, Спорт">
+            </p>
+        </fieldset>
         <button type="submit"><c:out value="${editing ? 'Сохранить изменения' : 'Сохранить задачу'}" /></button>
     </form>
 

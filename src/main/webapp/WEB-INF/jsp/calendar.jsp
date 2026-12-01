@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VisualCalendar</title>
     <c:url var="calendarCss" value="/assets/css/calendar.css">
-        <c:param name="v" value="11" />
+        <c:param name="v" value="12" />
     </c:url>
     <link rel="stylesheet" href="<c:out value='${calendarCss}' />">
     <c:url var="themeCss" value="/assets/css/dark.css">
@@ -76,6 +76,13 @@
                             <input type="hidden" name="taskId" value="${task.id}">
                             <button type="submit" aria-label="Удалить задачу <c:out value='${task.title}' />">Удалить</button>
                         </form>
+                        <c:if test="${not empty task.tagNames}">
+                            <ul class="calendar-task-tag-list" aria-label="Теги задачи">
+                                <c:forEach var="tagName" items="${task.tagNames}">
+                                    <li><c:out value="${tagName}" /></li>
+                                </c:forEach>
+                            </ul>
+                        </c:if>
                         <c:if test="${not empty task.description}">
                             <p class="calendar-task-notes"><c:out value="${task.description}" /></p>
                         </c:if>
@@ -120,6 +127,13 @@
                             <span class="calendar-task-time"><c:out value="${card.timeLabel}" /></span>
                             <c:if test="${not empty card.description}">
                                 <span class="calendar-task-description"><c:out value="${card.description}" /></span>
+                            </c:if>
+                            <c:if test="${not empty card.tagNames}">
+                                <span class="calendar-task-tag-names">
+                                    <c:forEach var="tagName" items="${card.tagNames}" varStatus="tagPosition">
+                                        <c:if test="${not tagPosition.first}"> · </c:if><c:out value="${tagName}" />
+                                    </c:forEach>
+                                </span>
                             </c:if>
                         </a>
                     </c:forEach>

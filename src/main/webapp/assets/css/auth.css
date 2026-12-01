@@ -63,6 +63,47 @@
     font: inherit;
 }
 
+.task-tags {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 10px 12px 12px;
+    border: 1px solid #7b90a8;
+    border-radius: 8px;
+}
+
+.task-tags legend {
+    padding-inline: 4px;
+    font-weight: 600;
+}
+
+.task-tag-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+}
+
+.auth-card .task-tag-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+.auth-card .task-tag-option input {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: #2f75c2;
+}
+
 /* Показываем границу фокуса при переходе к элементу с клавиатуры. */
 .auth-card :is(input, select, textarea, button, a):focus-visible {
     outline: 3px solid #2f75c2;

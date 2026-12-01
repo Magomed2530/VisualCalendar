@@ -47,7 +47,7 @@ public class CalendarService {
                     : "24:00";
             // Добавляем к исходным полям задачи данные о времени и размерах карточки.
             TaskCard card = new TaskCard(task.id(), task.title(), task.description(), startLabel + "–" + endLabel,
-                    task.color(), startMinute, durationMinutes);
+                    task.color(), startMinute, durationMinutes, task.tagNames());
 
             // Список для даты создаётся при первой задаче этого дня и затем пополняется.
             cardsByDay.computeIfAbsent(day, ignored -> new ArrayList<>()).add(card);
@@ -63,7 +63,8 @@ public class CalendarService {
             String timeLabel,
             String color,
             double startMinute,
-            double durationMinutes
+            double durationMinutes,
+            List<String> tagNames
     ) {
     }
 }

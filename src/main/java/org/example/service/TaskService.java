@@ -29,13 +29,14 @@ public class TaskService {
     }
 
     public Task create(long userId, String title, String description,
-                       String start, String end, String color)
+                       String start, String end, String color, List<String> tagNames, String newTag)
             throws SQLException, TimeConflictException {
         // Проверяем входные строки и получаем значения, готовые к записи в базу.
         TaskFields fields = validateFields(title, description, start, end, color, null);
+        String tagToCreate = validateNewTag(newTag);
         try {
             return taskRepository.create(userId, fields.title(), fields.description(),
-                    fields.startAt(), fields.endAt(), fields.color());
+                    fields.startAt(), fields.endAt(), fields.color(), tagNames, tagToCreate);
         } catch (SQLException exception) {
             throw taskWriteFailure(exception);
         }
@@ -46,13 +47,14 @@ public class TaskService {
     }
 
     public Optional<Task> update(long userId, Task existingTask, String title, String description,
-                                 String start, String end, String color)
+                                 String start, String end, String color, List<String> tagNames, String newTag)
             throws SQLException, TimeConflictException {
         // При изменении той же задачи используем её сохранённое время для полей, которые пользователь не менял.
         TaskFields fields = validateFields(title, description, start, end, color, existingTask);
+        String tagToCreate = validateNewTag(newTag);
         try {
             return taskRepository.update(userId, existingTask.id(), fields.title(), fields.description(),
-                    fields.startAt(), fields.endAt(), fields.color());
+                    fields.startAt(), fields.endAt(), fields.color(), tagNames, tagToCreate);
         } catch (SQLException exception) {
             throw taskWriteFailure(exception);
         }
@@ -65,6 +67,19 @@ public class TaskService {
     public List<Task> findByWeek(long userId, LocalDate monday) throws SQLException {
         // Период начинается в полночь понедельника и заканчивается в полночь следующего понедельника.
         return taskRepository.findByPeriod(userId, monday.atStartOfDay(), monday.plusWeeks(1).atStartOfDay());
+    }
+
+    public List<String> findTagNames(long userId) throws SQLException {
+        return taskRepository.findTagNames(userId);
+    }
+
+    private static String validateNewTag(String value) {
+        // Пробелы по краям убираем так же, как в названии задачи. Пустое поле допустимо.
+        String name = value == null ? "" : value.strip();
+        if (name.codePointCount(0, name.length()) > 60) {
+            throw new IllegalArgumentException("Название тега должно содержать не больше 60 символов.");
+        }
+        return name;
     }
 
     private static TaskFields validateFields(String title, String description, String start, String end,

@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -24,7 +25,6 @@ import java.util.Optional;
 public class EditTaskServlet extends HttpServlet {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EditTaskServlet.class);
-    private static final String FORM_JSP = "/WEB-INF/jsp/tasks/form.jsp";
 
     private TaskService taskService;
 
@@ -54,7 +54,7 @@ public class EditTaskServlet extends HttpServlet {
         request.setAttribute("start", task.startAt().truncatedTo(ChronoUnit.MINUTES).toString());
         request.setAttribute("end", task.endAt().truncatedTo(ChronoUnit.MINUTES).toString());
         request.setAttribute("color", task.color().toLowerCase(Locale.ROOT));
-        forwardToForm(request, response, task);
+        forwardToForm(request, response, task, task.tagNames(), null);
     }
 
     @Override
@@ -73,10 +73,13 @@ public class EditTaskServlet extends HttpServlet {
         String start = request.getParameter("start");
         String end = request.getParameter("end");
         String color = request.getParameter("color");
+        List<String> tagNames = TaskForm.selectedTagNames(request);
+        String newTag = request.getParameter("newTag");
 
         try {
             // Проверяем новые значения и сохраняем их на месте прежней записи.
-            Optional<Task> updated = taskService.update(userId, existingTask, title, description, start, end, color);
+            Optional<Task> updated = taskService.update(userId, existingTask, title, description,
+                    start, end, color, tagNames, newTag);
             if (updated.isEmpty()) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "Задача не найдена.");
                 return;
@@ -107,7 +110,7 @@ public class EditTaskServlet extends HttpServlet {
         request.setAttribute("start", start);
         request.setAttribute("end", end);
         request.setAttribute("color", color);
-        forwardToForm(request, response, existingTask);
+        forwardToForm(request, response, existingTask, tagNames, newTag);
     }
 
     private Task findTask(HttpServletRequest request, HttpServletResponse response, long userId)
@@ -128,11 +131,12 @@ public class EditTaskServlet extends HttpServlet {
         return null;
     }
 
-    private void forwardToForm(HttpServletRequest request, HttpServletResponse response, Task task)
+    private void forwardToForm(HttpServletRequest request, HttpServletResponse response, Task task,
+                               List<String> tagNames, String newTag)
             throws ServletException, IOException {
         // ID переключает JSP в режим редактирования, а дата используется в ссылке возврата.
         request.setAttribute("taskId", task.id());
         request.setAttribute("calendarWeek", task.startAt().toLocalDate());
-        request.getRequestDispatcher(FORM_JSP).forward(request, response);
+        TaskForm.show(taskService, request, response, task.userId(), tagNames, newTag);
     }
 }
