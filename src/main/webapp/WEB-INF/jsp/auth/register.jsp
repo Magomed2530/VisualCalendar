@@ -1,6 +1,4 @@
-<%--
-    Страница регистрации. Передаёт введённые данные в RegisterServlet и показывает ошибку или подтверждение создания аккаунта
---%><%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html lang="ru">
@@ -14,7 +12,6 @@
 <body class="auth-page">
 <main class="auth-card">
     <h1>Регистрация</h1>
-    <%-- Показываем подтверждение после успешной регистрации или сообщение об ошибке --%>
     <c:if test="${registered}">
         <p role="status">Аккаунт создан.</p>
     </c:if>
@@ -22,7 +19,6 @@
         <p role="alert"><c:out value="${error}" /></p>
     </c:if>
 
-    <%-- Собираем почту, имя и пароль. Проверки в браузере дополняют проверки на сервере --%>
     <form method="post" action="<c:out value='${pageContext.request.contextPath}' />/register">
         <p>
             <label for="email">Email</label><br>
@@ -42,7 +38,6 @@
         </p>
         <button type="submit">Зарегистрироваться</button>
     </form>
-    <%-- Даём пользователю перейти к входу, когда аккаунт уже создан --%>
     <c:url var="loginUrl" value="/login" />
     <p class="auth-footer">
         Уже есть аккаунт? <a href="<c:out value='${loginUrl}' />">Войти</a>

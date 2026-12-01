@@ -1,6 +1,4 @@
-<%--
-    Страница настроек аккаунта. Показывает сохранённый режим сетки, высоту строк и цвет фона и отправляет выбранные значения в SettingsServlet
---%><%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html lang="ru" data-theme="${userSettings.theme}">
@@ -22,18 +20,15 @@
         <p role="alert"><c:out value="${error}" /></p>
     </c:if>
 
-    <%-- Готовим адрес отправки настроек и ссылку назад на открытую неделю --%>
     <c:url var="settingsUrl" value="/calendar/settings" />
     <c:url var="calendarUrl" value="/calendar">
         <c:param name="week" value="${calendarWeek}" />
     </c:url>
-    <%-- Передаём режим сетки, цвет фона, высоту строк и дату недели в SettingsServlet --%>
     <form method="post" action="<c:out value='${settingsUrl}' />">
         <input type="hidden" name="week" value="${calendarWeek}">
         <p>
             <label for="theme">Режим сетки</label>
             <select id="theme" name="theme">
-                <%-- Помечаем сохранённый вариант темы как выбранный. Для высоты строк действует то же правило --%>
                 <option value="LIGHT"${userSettings.theme eq 'LIGHT' ? ' selected' : ''}>Дневной (белая сетка)</option>
                 <option value="DARK"${userSettings.theme eq 'DARK' ? ' selected' : ''}>Ночной (чёрная сетка)</option>
             </select>

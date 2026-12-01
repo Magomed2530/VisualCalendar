@@ -1,6 +1,4 @@
-<%--
-    Общая форма создания и редактирования задачи. При редактировании показывает сохранённые поля и отдельную кнопку удаления
---%><%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="editing" value="${not empty taskId}" />
 <c:set var="formTitle" value="${editing ? 'Редактирование задачи' : 'Новая задача'}" />
@@ -28,14 +26,12 @@
         <p role="alert"><c:out value="${error}" /></p>
     </c:if>
 
-    <%-- Выбираем маршрут создания или редактирования по наличию ID задачи --%>
     <c:url var="taskFormUrl" value="${editing ? '/calendar/tasks/edit' : '/calendar/tasks/new'}" />
     <c:url var="calendarUrl" value="/calendar">
         <c:if test="${editing}">
             <c:param name="week" value="${calendarWeek}" />
         </c:if>
     </c:url>
-    <%-- Отправляем поля задачи. Для существующей записи дополнительно передаём скрытый ID --%>
     <form method="post" action="<c:out value='${taskFormUrl}' />">
         <c:if test="${editing}">
             <input type="hidden" name="taskId" value="${taskId}">
@@ -87,7 +83,6 @@
 
     <c:if test="${editing}">
         <c:url var="deleteTaskUrl" value="/calendar/tasks/delete" />
-        <%-- Удаление отправляется своей формой, чтобы браузер проверял поля задачи только при сохранении --%>
         <form class="task-delete-form task-edit-delete" method="post" action="<c:out value='${deleteTaskUrl}' />">
             <input type="hidden" name="taskId" value="${taskId}">
             <button class="task-delete-button" type="submit">

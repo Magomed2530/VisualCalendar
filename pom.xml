@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Конфигурация Maven для VisualCalendar. Здесь указаны версия Java и библиотеки сервлетов, JSP, PostgreSQL и логирования -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -9,7 +8,6 @@
     <artifactId>VisualCalendar</artifactId>
     <version>1.0-SNAPSHOT</version>
 
-    <!-- Задаём параметры, которые Maven использует при компиляции проекта -->
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -18,9 +16,7 @@
         <tomcat.test.version>11.0.27</tomcat.test.version>
     </properties>
 
-    <!-- Подключаем библиотеки, которые нужны для запуска и работы приложения -->
     <dependencies>
-        <!-- Jakarta Servlet API (для Tomcat 11) -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
@@ -28,27 +24,23 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- Логирование: SLF4J -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
             <version>2.0.12</version>
         </dependency>
 
-        <!-- Логирование: Logback -->
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
             <version>1.5.6</version>
         </dependency>
 
-        <!-- JSTL API -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
             <version>3.0.0</version>
         </dependency>
-        <!-- JSTL Реализация -->
         <dependency>
             <groupId>org.glassfish.web</groupId>
             <artifactId>jakarta.servlet.jsp.jstl</artifactId>

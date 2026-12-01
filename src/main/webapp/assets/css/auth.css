@@ -1,4 +1,3 @@
-/* Общие стили страниц входа, регистрации, задач и настроек. Здесь оформлены карточки, поля, кнопки и сообщения форм */
 
 * {
     box-sizing: border-box;
@@ -32,7 +31,6 @@
     letter-spacing: -0.03em;
 }
 
-/* Располагаем поля и кнопки вертикально с одинаковым расстоянием между строками */
 .auth-card form {
     display: grid;
     gap: 16px;
@@ -104,7 +102,6 @@
     accent-color: #2f75c2;
 }
 
-/* Показываем границу фокуса при переходе к элементу с клавиатуры */
 .auth-card :is(input, select, textarea, button, a):focus-visible {
     outline: 3px solid #2f75c2;
     outline-offset: 2px;
@@ -132,7 +129,6 @@
     background: #123b68;
 }
 
-/* Оформляем ошибки и уведомления об успешном действии общей плашкой с разными цветами */
 .auth-card [role="alert"],
 .auth-card [role="status"] {
     margin: 0 0 16px;
@@ -162,7 +158,6 @@
     font-weight: 600;
 }
 
-/* Кнопка удаления размещается под сохранением и отправляет отдельную форму */
 .auth-card .task-edit-delete {
     margin-top: 12px;
 }

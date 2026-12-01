@@ -1,5 +1,3 @@
-// Читает и сохраняет настройки в PostgreSQL. Повторное сохранение обновляет существующую запись пользователя
-
 package org.example.repository.jdbc;
 
 import org.example.model.UserSettings;
@@ -20,7 +18,6 @@ public class JdbcUserSettingsRepository implements UserSettingsRepository {
             SELECT theme, density, background_color FROM user_settings WHERE user_id = ?
             """;
 
-    // INSERT создаёт настройки при первом сохранении. ON CONFLICT обновляет их при следующих сохранениях
     private static final String SAVE_SETTINGS = """
             INSERT INTO user_settings (user_id, theme, density, background_color)
             VALUES (?, ?, ?, ?)
@@ -41,7 +38,6 @@ public class JdbcUserSettingsRepository implements UserSettingsRepository {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(FIND_SETTINGS)) {
             statement.setLong(1, userId);
-            // Проверяем, есть ли строка настроек для пользователя, и читаем её значения из результата
             try (ResultSet rows = statement.executeQuery()) {
                 if (rows.next()) {
                     return Optional.of(new UserSettings(
@@ -60,7 +56,6 @@ public class JdbcUserSettingsRepository implements UserSettingsRepository {
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(SAVE_SETTINGS)) {
             statement.setLong(1, userId);
-            // Сохраняем имена вариантов из enum. В базе для этих столбцов заданы допустимые значения
             statement.setString(2, settings.theme().name());
             statement.setString(3, settings.density().name());
             statement.setString(4, settings.backgroundColor());

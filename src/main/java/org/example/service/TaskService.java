@@ -1,5 +1,3 @@
-// Проверяет поля задачи перед записью и вызывает репозиторий. Преобразует ошибку пересечения времени PostgreSQL в сообщение для формы
-
 package org.example.service;
 
 import org.example.model.Task;
@@ -31,7 +29,6 @@ public class TaskService {
     public Task create(long userId, String title, String description,
                        String start, String end, String color, List<String> tagNames, String newTag)
             throws SQLException, TimeConflictException {
-        // Проверяем входные строки и получаем значения, готовые к записи в базу
         TaskFields fields = validateFields(title, description, start, end, color, null);
         String tagToCreate = validateNewTag(newTag);
         try {
@@ -49,7 +46,6 @@ public class TaskService {
     public Optional<Task> update(long userId, Task existingTask, String title, String description,
                                  String start, String end, String color, List<String> tagNames, String newTag)
             throws SQLException, TimeConflictException {
-        // При изменении той же задачи используем её сохранённое время для полей, которые пользователь не менял
         TaskFields fields = validateFields(title, description, start, end, color, existingTask);
         String tagToCreate = validateNewTag(newTag);
         try {
@@ -64,8 +60,15 @@ public class TaskService {
         return taskRepository.delete(userId, parseTaskId(taskIdParameter));
     }
 
+    /**
+     * Загружает задачи за неделю от указанного понедельника
+     *
+     * @param userId идентификатор владельца
+     * @param monday дата понедельника выбранной недели
+     * @return задачи, время которых пересекается с этой неделей
+     * @throws SQLException если не удалось загрузить задачи
+     */
     public List<Task> findByWeek(long userId, LocalDate monday) throws SQLException {
-        // Период начинается в полночь понедельника и заканчивается в полночь следующего понедельника
         return taskRepository.findByPeriod(userId, monday.atStartOfDay(), monday.plusWeeks(1).atStartOfDay());
     }
 
@@ -74,7 +77,6 @@ public class TaskService {
     }
 
     private static String validateNewTag(String value) {
-        // Пробелы по краям убираем так же, как в названии задачи. Пустое поле допустимо
         String name = value == null ? "" : value.strip();
         if (name.codePointCount(0, name.length()) > 60) {
             throw new IllegalArgumentException("Название тега должно содержать не больше 60 символов.");
@@ -84,7 +86,6 @@ public class TaskService {
 
     private static TaskFields validateFields(String title, String description, String start, String end,
                                             String color, Task existingTask) {
-        // Убираем внешние пробелы и отдельно проверяем текст и цвет, полученные из формы
         String cleanTitle = title == null ? "" : title.strip();
         String cleanDescription = description == null ? "" : description.strip();
 
@@ -98,15 +99,12 @@ public class TaskService {
             throw new IllegalArgumentException("Выбери цвет задачи.");
         }
 
-        // Преобразуем строки из полей даты в LocalDateTime, чтобы сравнить начало и окончание
         LocalDateTime startAt = parseTime(start);
         LocalDateTime endAt = parseTime(end);
         if (existingTask != null) {
-            // The form shows minutes. Keep stored seconds when the user leaves a time field as it was
             startAt = keepOriginalTime(startAt, existingTask.startAt());
             endAt = keepOriginalTime(endAt, existingTask.endAt());
         }
-        // Проверяем порядок времени и ограничиваем задачу одним календарным днём с окончанием до полуночи включительно
         if (!endAt.isAfter(startAt)) {
             throw new IllegalArgumentException("Время окончания должно быть позже начала.");
         }
@@ -123,7 +121,6 @@ public class TaskService {
     }
 
     private static long parseTaskId(String taskIdParameter) {
-        // Преобразуем параметр формы в положительный числовой ID задачи
         long taskId;
         try {
             taskId = Long.parseLong(taskIdParameter);
@@ -138,7 +135,6 @@ public class TaskService {
         return taskId;
     }
 
-    // Код PostgreSQL 23P01 сообщает о нарушении ограничения, которое запрещает пересечение задач
     private static TimeConflictException taskWriteFailure(SQLException exception) throws SQLException {
         if (EXCLUSION_VIOLATION.equals(exception.getSQLState())) {
             return new TimeConflictException(exception);
@@ -152,7 +148,6 @@ public class TaskService {
 
     private static LocalDateTime parseTime(String value) {
         String message = "Укажи корректную дату и время начала и окончания.";
-        // Разбираем дату строго по формату формы, затем проверяем допустимый диапазон года
         LocalDateTime time;
         try {
             time = LocalDateTime.parse(value == null ? "" : value, FORM_DATE_TIME);

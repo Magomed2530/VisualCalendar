@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Файл Tomcat для настройки провайдеров серверной аутентификации JASPIC -->
 <!--
   Licensed to the Apache Software Foundation (ASF) under one or more
   contributor license agreements.  See the NOTICE file distributed with
@@ -20,5 +19,4 @@
                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                   xsi:schemaLocation="http://tomcat.apache.org/xml jaspic-providers.xsd"
                   version="1.0">
-  <!-- No JASPIC providers configured by default -->
 </jaspic-providers>

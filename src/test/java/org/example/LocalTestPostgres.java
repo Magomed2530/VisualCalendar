@@ -39,7 +39,6 @@ final class LocalTestPostgres implements AutoCloseable {
         String password = UUID.randomUUID().toString();
         LocalTestPostgres postgres = new LocalTestPostgres(Path.of(bin), work, port, password);
 
-        // Пароль существует только в рамках временного тестового PostgreSQL
         Path passwordFile = work.resolve("init-password.txt");
         Files.writeString(passwordFile, password + "\n", StandardCharsets.UTF_8);
         try {

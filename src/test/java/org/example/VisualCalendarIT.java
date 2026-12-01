@@ -65,7 +65,6 @@ class VisualCalendarIT {
         tasks = new JdbcTaskRepository(database.dataSource());
         settings = new JdbcUserSettingsRepository(database.dataSource());
 
-        // Готовим отдельное веб-приложение с тестовым app.properties
         Path webapp = temp.resolve("webapp");
         copyTree(Path.of("src/main/webapp"), webapp);
         Path compiled = locationOf(ApplicationContextListener.class);
@@ -302,7 +301,6 @@ class VisualCalendarIT {
     public static final class BuildTempDirectory implements TempDirFactory {
         @Override
         public Path createTempDirectory(AnnotatedElementContext element, ExtensionContext context) throws IOException {
-            // Jasper создаёт и переименовывает классы JSP, поэтому используем доступный каталог сборки
             Path build = Files.createDirectories(Path.of("target").toAbsolutePath());
             return Files.createTempDirectory(build, "visualcalendar-it-");
         }

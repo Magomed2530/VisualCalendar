@@ -1,6 +1,4 @@
-<%--
-    Страница входа. Показывает форму с почтой и паролем и выводит сообщение об ошибке, полученное от LoginServlet
---%><%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html lang="ru">
@@ -14,15 +12,12 @@
 <body class="auth-page">
 <main class="auth-card">
     <h1>Вход</h1>
-    <%-- Показываем сообщение, если LoginServlet вернул ошибку --%>
     <c:if test="${not empty error}">
         <p role="alert"><c:out value="${error}" /></p>
     </c:if>
 
-    <%-- Строим адреса с учётом того, под каким путём Tomcat запустил приложение --%>
     <c:url var="loginUrl" value="/login" />
     <c:url var="registerUrl" value="/register" />
-    <%-- Отправляем почту и пароль на вход. После ошибки форма подставляет только почту --%>
     <form method="post" action="<c:out value='${loginUrl}' />">
         <p>
             <label for="email">Email</label><br>

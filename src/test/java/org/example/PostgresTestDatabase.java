@@ -63,7 +63,6 @@ final class PostgresTestDatabase implements AutoCloseable {
 
     @Override
     public void close() throws SQLException, IOException {
-        // Удаляем только свою схему и закрываем временный экземпляр PostgreSQL, если запустили его сами
         try (LocalTestPostgres ignored = postgres) {
             if (schemaCreated) {
                 try (Connection connection = base.getConnection(); Statement statement = connection.createStatement()) {

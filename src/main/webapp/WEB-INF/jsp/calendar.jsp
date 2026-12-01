@@ -1,6 +1,4 @@
-<%--
-    Страница недельного календаря. Показывает навигацию, список задач с полными описаниями и карточки, расположенные по времени
---%><%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!doctype html>
@@ -24,7 +22,6 @@
 </head>
 <body class="calendar-background" style="--calendar-background: <c:out value='${userSettings.backgroundColor}' />;">
 <main class="calendar-page">
-    <%-- Формируем ссылки навигации по датам, которые передал CalendarServlet --%>
     <c:url var="previousWeekUrl" value="/calendar">
         <c:param name="week" value="${previousWeek}" />
     </c:url>
@@ -33,7 +30,6 @@
     </c:url>
     <c:set var="dayNames" value="${fn:split('Пн,Вт,Ср,Чт,Пт,Сб,Вс', ',')}" />
 
-    <%-- В верхней панели выводим навигацию и основные действия пользователя --%>
     <header class="calendar-toolbar">
         <h1><c:out value="${pageTitle}" /></h1>
         <nav class="week-nav" aria-label="Действия календаря">
@@ -56,7 +52,6 @@
         </form>
     </header>
 
-    <%-- Список недели доступен, когда в ней есть задачи. Здесь можно прочитать описание целиком --%>
     <c:if test="${not empty tasks}">
         <c:url var="deleteTaskUrl" value="/calendar/tasks/delete" />
         <details class="calendar-task-list">
@@ -102,20 +97,17 @@
                 </div>
             </c:forEach>
 
-            <%-- Рисуем шкалу времени с полуночи до конца дня --%>
             <div class="calendar-hours">
                 <c:forEach var="hour" begin="0" end="23">
                     <div class="calendar-hour">${hour lt 10 ? '0' : ''}${hour}:00</div>
                 </c:forEach>
             </div>
 
-            <%-- Для каждого дня создаём колонку с часовой сеткой --%>
             <c:forEach var="day" items="${weekDays}">
                 <div class="calendar-day">
                     <c:forEach var="hour" begin="0" end="23">
                         <div class="calendar-slot" aria-hidden="true"></div>
                     </c:forEach>
-                    <%-- Выводим карточки этого дня. Стили берут минуты начала и длительности, которые посчитал CalendarService --%>
                     <c:forEach var="card" items="${taskCardsByDay[day]}">
                         <c:url var="editTaskUrl" value="/calendar/tasks/edit">
                             <c:param name="taskId" value="${card.id}" />
